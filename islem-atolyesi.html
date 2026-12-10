@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İşlem Atölyesi</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#2B55C9;--acc-soft:#E8EEFC;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--u:8.5px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap}
+.badge small{font-weight:600;font-size:11px;color:var(--ink2)}
+.badge.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#E9EDF6;border-radius:14px;padding:3px;margin:12px 0 14px}
+.seg button{border:0;background:transparent;padding:10px 2px;border-radius:11px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(27,42,74,.12)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(27,42,74,.05),0 4px 14px rgba(27,42,74,.04);border:1px solid var(--line);margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.grid2{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--ink2);font-size:13px;line-height:1.45}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:48px;cursor:pointer;width:100%;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;color:var(--acc);font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;padding:6px 2px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;font:650 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);cursor:pointer;min-height:44px;transition:border-color .2s,background .2s}
+.chip.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.chip:disabled{opacity:.45;cursor:default}
+.opgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts.col{grid-template-columns:1fr}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opts .chip{font-size:16px}
+.fb{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#E6F6EC;color:#14653A}
+.fb.bad{background:#FBEAEA;color:#9B2C2C}
+.fb.tip{background:#FFF6D6;color:#6B5200}
+.fb.in{background:var(--acc-soft);color:#1E3F9A}
+.inp{width:100%;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);background:#fff;outline:none;text-align:center;margin-bottom:10px}
+.inp:focus{border-color:var(--acc)}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.bigop{font-size:28px;font-weight:800;letter-spacing:-.5px;text-align:center;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB}
+.dots i.cur{background:var(--acc)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.infocard{background:var(--acc-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#1E3F9A;margin-bottom:12px}
+.infocard b{color:var(--ink)}
+/* blocks */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bcol{background:#FAFBFE;border:1.5px solid var(--line);border-radius:14px;padding:8px 5px;min-height:210px;display:flex;flex-direction:column;cursor:default;transition:border-color .2s,background .2s}
+.bcol.cur{border-color:var(--acc);background:var(--acc-soft)}
+.bcol.src{border-color:var(--warn);background:#FFF9E3;cursor:pointer;animation:pulse 1.1s infinite}
+.bcol.tap{cursor:pointer}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(245,183,0,.3)}}
+.bh{font-size:11px;font-weight:700;color:var(--ink2);text-align:center;margin-bottom:6px}
+.bp{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:flex-start;flex:1}
+.bn{font-size:11px;font-weight:700;text-align:center;color:var(--bad);min-height:16px;margin-top:6px}
+.blk{flex:none;display:block;border-radius:3px;position:relative}
+.u-one{width:var(--u);height:var(--u)}
+.u-ten{width:var(--u);height:calc(var(--u)*3.2);background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--u)*.32 - 1px),rgba(255,255,255,.6) calc(var(--u)*.32 - 1px) calc(var(--u)*.32))}
+.u-hun,.u-tho{width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);background-image:repeating-linear-gradient(to right,transparent 0 calc(var(--u)*.32 - 1px),rgba(255,255,255,.55) calc(var(--u)*.32 - 1px) calc(var(--u)*.32)),repeating-linear-gradient(to bottom,transparent 0 calc(var(--u)*.32 - 1px),rgba(255,255,255,.55) calc(var(--u)*.32 - 1px) calc(var(--u)*.32))}
+.u-tho{box-shadow:2px 2px 0 rgba(27,42,74,.35);margin:0 3px 3px 0}
+.t-a{background-color:#2B55C9}
+.t-b{background-color:#7C9BEA}
+.t-n{background-color:#F5B700}
+.t-brk{opacity:.2;outline:1px dashed #5D6B85}
+.t-x{opacity:.35;outline:1px solid var(--bad)}
+.t-x::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 44%,var(--bad) 44% 56%,transparent 56%)}
+.fx-in{animation:pop .35s ease-out both;animation-delay:var(--d,0s)}
+.fx-out{animation:out .35s ease-out both}
+@keyframes pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+@keyframes out{0%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+.alg{display:grid;grid-template-columns:24px repeat(4,1fr);font-variant-numeric:tabular-nums;max-width:380px;margin:0 auto}
+.alg>div{text-align:center;font-size:24px;font-weight:700;height:36px;line-height:36px}
+.alg>.h{font-size:11px;color:var(--ink2);height:22px;line-height:22px;font-weight:600}
+.alg>.sm{height:28px;line-height:28px}
+.alg .cur{background:var(--acc-soft)}
+.alg>.ln{grid-column:1/-1;height:3px;background:var(--ink);border-radius:2px;margin:2px 0}
+.alg .st{text-decoration:line-through;color:#9AA5BC;font-size:20px}
+.alg .cy{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--warn);color:#4a3900;font-size:13px}
+.alg .nw{color:var(--warn);filter:brightness(.8);font-size:19px}
+.alg .rs{color:var(--acc)}
+.alg .sg{color:var(--ink2)}
+/* number line / strip */
+.svgbox{width:100%;max-width:520px;margin:6px auto 0;display:block}
+.eq{font-size:20px;font-weight:800;text-align:center;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rr:last-child{border:0}
+.rr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rr small{display:block;color:var(--ink2);font-size:12px}
+/* market */
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cat{font-size:12px;font-weight:700;color:var(--ink2);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.prod{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);transition:border-color .2s,background .2s}
+.prod.sel{border-color:var(--acc);background:var(--acc-soft)}
+.prod.lock{cursor:default}
+.prod svg{width:56px;height:44px;display:block;margin:0 auto 4px}
+.prod .nm{font-size:13px;font-weight:650}
+.prod .pr{font-size:15px;font-weight:800;color:var(--acc);margin-top:2px;font-variant-numeric:tabular-nums}
+.pills{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.pill{font-size:11px;font-weight:650;padding:4px 8px;border-radius:999px;background:#EEF1F8;color:var(--ink2)}
+.pill.on{background:var(--acc);color:#fff}
+.q{color:var(--warn);font-weight:800}
+.neg{color:var(--bad)}
+.sumcard{text-align:center}
+.sumcard .big{font-size:44px;font-weight:800;color:var(--acc);letter-spacing:-1px}
+/* fx */
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf svg{position:absolute;left:50%;top:38%;width:22px;height:22px;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:tst 1.4s forwards;white-space:nowrap}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(min-width:700px){.opgrid{grid-template-columns:repeat(4,1fr)}.seg button{font-size:15px}}
+@media(min-width:900px){
+ :root{--u:12px}
+ .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}
+ .bcol{min-height:260px}
+ .mk{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:start}
+ .shelf{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>İşlem Atölyesi</h1><div class="sub">Toplama, çıkarma, tahmin ve problem çözme</div></div>
+  <div class="badge" id="badge" aria-label="Puan"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="#F5B700"/></svg><b id="sc">0</b><small id="stk"></small></div>
+ </header>
+ <div class="seg" role="tablist" id="seg">
+  <button role="tab" data-tab="bl" class="on">Bloklar</button>
+  <button role="tab" data-tab="th">Tahmin et</button>
+  <button role="tab" data-tab="ks">Kayıp sayı</button>
+  <button role="tab" data-tab="mk">Mini market</button>
+ </div>
+ <main id="view"></main>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const parseNum=s=>{const d=String(s).replace(/\D/g,'');return d===''?null:parseInt(d,10)};
+const nz=n=>n%10===0?n+R(1,9):n;
+const SUF=["0'ı","1'i","2'si","3'ü","4'ü","5'i","6'sı"];
+const DIG=n=>[0,1,2,3].map(i=>Math.floor(n/Math.pow(10,i))%10);
+
+/* ---------- puan ---------- */
+const S={score:0,streak:0};
+function updScore(){
+  $('#sc').textContent=S.score;
+  $('#stk').textContent=S.streak>0?('seri '+S.streak):'';
+  const b=$('#badge');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
+}
+function award(ok){
+  let gained=0,bonus=false;
+  if(ok){S.streak++;gained=10;if(S.streak%3===0){gained+=5;bonus=true}S.score+=gained;}
+  else S.streak=0;
+  updScore();
+  if(ok){celebrate();toast(bonus?'+10 puan, +5 bonus!':'+10 puan')}
+  return {gained,bonus};
+}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1450)}
+function celebrate(){
+  const c=document.createElement('div');c.className='conf';
+  const cols=['#F5B700','#2B55C9','#1E9E5A','#F58A00'];
+  let h='';
+  for(let i=0;i<16;i++){
+    const a=Math.random()*Math.PI*2,r=80+Math.random()*130;
+    h+=`<svg viewBox="0 0 24 24" style="--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-30}px;--r:${R(-200,200)}deg"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="${cols[i%4]}"/></svg>`;
+  }
+  c.innerHTML=h;document.body.appendChild(c);setTimeout(()=>c.remove(),1100);
+}
+function sumCard(ok,n,act,unit){
+  const msg=ok===n?'Mükemmel! Hepsini doğru yaptın.':(ok>=n/2?'Güzel iş! Yanlış yaptıklarını tekrar denemek ister misin?':'Sorun değil, tekrar oynayınca daha iyi olacak.');
+  return `<div class="card sumcard"><div class="big">${ok}/${n}</div><div style="font-weight:700">${n} ${unit} ${SUF[ok]} doğru</div><p class="muted">${msg}</p><button class="btn" data-a="${act}">Yeniden oyna</button></div>`;
+}
+function infoCard(open,key,text){
+  return `<div class="row between" style="margin-bottom:8px"><span></span><button class="link" data-a="info" data-k="${key}">${open?'Bilgiyi kapat':'Nasıl çalışır?'}</button></div>`+(open?`<div class="infocard">${text}</div>`:'');
+}
+
+/* =====================================================
+   1. BLOKLAR
+===================================================== */
+const BL_OPS=[{a:1456,b:378,op:'+'},{a:2685,b:1749,op:'+'},{a:5243,b:1618,op:'-'},{a:2034,b:1258,op:'-'}];
+const COLN=['Birler','Onlar','Yüzler','Binler'];
+const UNIT=['birlik küp','onluk çubuk','yüzlük plaka','binlik küp'];
+const UCLS=['one','ten','hun','tho'];
+let BL={i:0,ops:[null,null,null,null],info:false};
+const isAlive=x=>x.t!=='x'&&x.t!=='brk';
+const alive=(s,c)=>s.cols[c].filter(isAlive).length;
+function blMake(i){
+  const o=BL_OPS[i],da=DIG(o.a),db=DIG(o.b);
+  const cols=[[],[],[],[]];
+  for(let c=0;c<4;c++){
+    for(let k=0;k<da[c];k++)cols[c].push({t:'a'});
+    if(o.op==='+')for(let k=0;k<db[c];k++)cols[c].push({t:'b'});
+  }
+  return {o,da,db,cols,c:0,removed:[false,false,false,false],hist:da.map(d=>[d]),carry:[0,0,0,0],res:[null,null,null,null],wrong:false,finished:false,msg:null,flash:false,opts:null,optsC:-1,pts:null,
+    result:o.op==='+'?o.a+o.b:o.a-o.b};
+}
+function blStatus(s){
+  const c=s.c,n=alive(s,c);
+  if(s.o.op==='+')return n>=10&&c<3?{k:'merge'}:{k:'ask'};
+  if(!s.removed[c]&&s.db[c]===0)s.removed[c]=true;
+  if(!s.removed[c]){
+    if(n<s.db[c]){let j=c+1;while(j<4&&alive(s,j)===0)j++;return {k:'break',src:j}}
+    return {k:'remove'};
+  }
+  return {k:'ask'};
+}
+function blMain(){
+  const s=BL.ops[BL.i];if(!s||s.finished)return;
+  const st=blStatus(s),c=s.c;s.msg=null;
+  if(st.k==='merge'){
+    let k=0;s.cols[c].forEach(x=>{if(k<10&&isAlive(x)){x.t='brk';x.fx='out';k++}});
+    s.cols[c+1].push({t:'n',fx:'in',d:.3});s.carry[c+1]=1;
+  }else if(st.k==='break'){
+    const j=st.src;const it=s.cols[j].filter(isAlive).pop();it.t='brk';it.fx='out';
+    for(let k=0;k<10;k++)s.cols[j-1].push({t:'n',fx:'in',d:.2+k*.04});
+    s.hist[j].push(alive(s,j));s.hist[j-1].push(alive(s,j-1));
+  }else if(st.k==='remove'){
+    let k=s.db[c];
+    for(let i=s.cols[c].length-1;i>=0&&k>0;i--){const x=s.cols[c][i];if(isAlive(x)){x.t='x';x.fx='out';k--}}
+    s.removed[c]=true;
+  }
+  render();
+}
+function blAnswer(d){
+  const s=BL.ops[BL.i];if(!s||s.finished)return;
+  const n=alive(s,s.c);
+  if(d===n){
+    s.res[s.c]=d;s.c++;s.msg=null;s.opts=null;
+    if(s.c>3){s.finished=true;s.pts=award(!s.wrong)}
+  }else{
+    s.wrong=true;s.flash=true;
+    s.msg='Bir daha say. Soluk ya da üstü çizili bloklar sayılmaz; sütunda kalan canlı blokları say.';
+  }
+  render();
+}
+function blPrompt(s,st){
+  const c=s.c,n=alive(s,c),nm=COLN[c];
+  if(st.k==='merge')return `${nm} sütununda ${n} ${UNIT[c]} var. 10 ${UNIT[c]}, 1 ${UNIT[c+1]} eder. Dokun ve birleştir!`;
+  if(st.k==='break'){
+    const j=st.src;
+    let t=`${nm} sütununda ${n} ${UNIT[c]} var ama ${s.db[c]} tanesini çıkaracaksın. Yetmiyor!`;
+    if(j>c+1)t+=` Üstteki ${COLN[c+1]} sütunu boş. Önce ${COLN[j]} sütunundan bir ${UNIT[j]} boz.`;
+    else t+=` Üstteki ${COLN[j]} sütunundan bir ${UNIT[j]} boz.`;
+    return t;
+  }
+  if(st.k==='remove')return `${nm} sütunundan ${s.db[c]} ${UNIT[c]} çıkar.`;
+  return `${nm} sütununu tamamladın. Kaç blok kaldı?`;
+}
+function blOptions(s){
+  if(s.optsC===s.c&&s.opts)return s.opts;
+  const c=s.c,d=alive(s,c),w=[];
+  if(s.o.op==='-'){const x=Math.abs(s.da[c]-s.db[c]);if(x!==d)w.push(x)}
+  else if(s.carry[c])w.push((d+9)%10);
+  [(d+1)%10,(d+9)%10,(d+2)%10].forEach(x=>{if(x!==d&&!w.includes(x))w.push(x)});
+  s.opts=shuffle([d,w[0],w[1]]);s.optsC=c;return s.opts;
+}
+function blBoard(s,st){
+  let h='<div class="board">';
+  for(let c=3;c>=0;c--){
+    const isCur=!s.finished&&c===s.c;
+    const isSrc=st&&st.k==='break'&&st.src===c;
+    const tappable=st&&((st.k==='merge'||st.k==='remove')&&c===s.c||isSrc);
+    h+=`<div class="bcol ${isCur?'cur':''} ${isSrc?'src':''} ${tappable?'tap':''}" data-a="bl:col" data-c="${c}"><div class="bh">${COLN[c]}</div><div class="bp">`;
+    s.cols[c].forEach(x=>{
+      h+=`<i class="blk u-${UCLS[c]} t-${x.t} ${x.fx?'fx-'+x.fx:''}" style="--d:${x.d||0}s"></i>`;x.fx=null;
+    });
+    h+=`</div><div class="bn">${s.o.op==='-'&&s.db[c]>0&&!s.finished?'çıkar: '+s.db[c]:''}</div></div>`;
+  }
+  return h+'</div>';
+}
+function blAlg(s){
+  const o=s.o,sub=o.op==='-',rl=String(s.result).length,la=String(o.a).length,lb=String(o.b).length;
+  const cc=c=>(!s.finished&&c===s.c)?' cur':'';
+  let h='<div class="alg"><div class="h"></div>';
+  for(let c=3;c>=0;c--)h+=`<div class="h${cc(c)}">${COLN[c]}</div>`;
+  h+='<div class="sm"></div>';
+  for(let c=3;c>=0;c--){
+    let v='';
+    if(!sub){if(s.carry[c])v='<span class="cy">1</span>'}
+    else if(s.hist[c].length>1)v=`<span class="nw">${s.hist[c][s.hist[c].length-1]}</span>`;
+    h+=`<div class="sm${cc(c)}">${v}</div>`;
+  }
+  h+='<div></div>';
+  for(let c=3;c>=0;c--)h+=`<div class="${cc(c)}">${c<la?`<span class="${sub&&s.hist[c].length>1?'st':''}">${s.da[c]}</span>`:''}</div>`;
+  h+=`<div class="sg">${sub?'−':'+'}</div>`;
+  for(let c=3;c>=0;c--)h+=`<div class="${cc(c)}">${c<lb?s.db[c]:''}</div>`;
+  h+='<div class="ln"></div><div></div>';
+  for(let c=3;c>=0;c--)h+=`<div class="rs${cc(c)}">${(s.res[c]!==null&&c<rl)?s.res[c]:''}</div>`;
+  return h+'</div>';
+}
+function blRender(){
+  const s=BL.ops[BL.i]||(BL.ops[BL.i]=blMake(BL.i));
+  const o=s.o,sign=o.op==='+'?'+':'−';
+  const st=s.finished?null:blStatus(s);
+  let h=infoCard(BL.info,'bl','<b>Blokların değeri:</b> 1 binlik küp = 10 yüzlük plaka, 1 yüzlük plaka = 10 onluk çubuk, 1 onluk çubuk = 10 birlik küp.<br><b>Toplarken:</b> bir sütunda 10 blok olursa onları birleştirip bir üst sütuna 1 blok koyarız (elde).<br><b>Çıkarırken:</b> sütunda yeterli blok yoksa üst sütundan bir bloğu 10 küçük bloğa böleriz (onluk bozma).');
+  h+='<div class="opgrid">'+BL_OPS.map((q,i)=>{const d=BL.ops[i]&&BL.ops[i].finished;return `<button class="chip ${i===BL.i?'on':''}" data-a="bl:op" data-i="${i}">${d?'✓ ':''}${fmt(q.a)} ${q.op==='+'?'+':'−'} ${fmt(q.b)}</button>`}).join('')+'</div>';
+  h+='<div class="grid2"><div class="card">';
+  h+=`<div class="eq">${fmt(o.a)} ${sign} ${fmt(o.b)} = ${s.finished?fmt(s.result):'?'}</div>`;
+  h+=blBoard(s,st);
+  if(s.finished){
+    h+=`<div class="fb ok" style="margin-top:12px"><b>${fmt(o.a)} ${sign} ${fmt(o.b)} = ${fmt(s.result)}</b><br>${s.wrong?'İşlem tamam! Bazı sütunlarda yanlış saydın, bu yüzden puan almadın. Bir sonrakinde dikkatli say.':'Hatasız tamamladın! '+(s.pts.bonus?'+10 puan ve +5 bonus.':'+10 puan.')}</div>`;
+    const all=BL.ops.every(x=>x&&x.finished);
+    h+=all?'':`<div style="margin-top:12px"><button class="btn" data-a="bl:next">Sonraki işlem</button></div>`;
+  }else{
+    h+=`<div class="fb in" style="margin-top:12px">${blPrompt(s,st)}</div>`;
+    if(s.msg)h+=`<div class="fb bad">${s.msg}</div>`;
+    if(st.k==='ask'){
+      h+=`<div class="opts ${s.flash?'shake':''}" style="margin-top:12px">`+blOptions(s).map(d=>`<button class="chip" data-a="bl:ans" data-d="${d}">${d}</button>`).join('')+'</div>';
+    }else{
+      const lbl=st.k==='merge'?"10'u birleştir":(st.k==='break'?'Bir bloğu boz':`${s.db[s.c]} blok çıkar`);
+      h+=`<div style="margin-top:12px"><button class="btn" data-a="bl:main">${lbl}</button></div>`;
+    }
+    h+='<div style="text-align:center"><button class="link" data-a="bl:restart">Bu işleme baştan başla</button></div>';
+  }
+  s.flash=false;
+  h+='</div><div class="card"><h2>Alt alta yazılış</h2>'+blAlg(s)+'<p class="muted" style="text-align:center;margin:8px 0 0">Bloklarda yaptığın her adım burada da görünür.</p></div></div>';
+  if(BL.ops.every(x=>x&&x.finished)){
+    const ok=BL.ops.filter(x=>!x.wrong).length;
+    h+=sumCard(ok,4,'bl:reset','görevden');
+  }
+  return h;
+}
+
+/* =====================================================
+   2. TAHMİN ET
+===================================================== */
+const LV=[{p:10,name:'onluğa',place:'birler'},{p:100,name:'yüzlüğe',place:'onlar'},{p:1000,name:'binliğe',place:'yüzler'}];
+function rnd(n,p){const r=n%p,d=Math.floor(r/(p/10));return {v:d>=5?n-r+p:n-r,d,up:d>=5}}
+function thGen(){
+  return ['+3','-3','+4','-4','+3','-4'].map(t=>{
+    const op=t[0],big=t[1]==='4';let a,b;
+    if(op==='+'){a=big?R(1200,5999):R(210,789);b=big?R(1200,3999):R(180,689)}
+    else{a=big?R(4200,9899):R(520,989);b=big?R(1200,a-1500):R(180,a-150)}
+    a=nz(a);b=nz(b);
+    return {a,b,op,lv:null,stage:'level',mistake:false,done:false,est:null,msg:null,flash:false,pts:null};
+  });
+}
+let TH={rounds:thGen(),i:0,info:false};
+const thAct=r=>r.op==='+'?r.a+r.b:r.a-r.b;
+function thAllowed(r,p){const x=rnd(r.a,p).v,y=rnd(r.b,p).v;return x>0&&y>0&&(r.op==='+'||x>=y)}
+function thEstAns(r){const p=LV[r.lv].p,x=rnd(r.a,p).v,y=rnd(r.b,p).v;return r.op==='+'?x+y:x-y}
+function nlSVG(est,act){
+  const m=Math.min(est,act),M=Math.max(est,act);
+  const cands=[10,20,50,100,200,500,1000,2000,5000];let s=10,lo=0,hi=20;
+  for(const c of cands){s=c;lo=Math.max(0,Math.floor(m/c)*c-c);hi=Math.ceil(M/c)*c+c;if((hi-lo)/c<=6)break}
+  const X=v=>24+(v-lo)/(hi-lo)*292;
+  const cl=x=>Math.max(52,Math.min(288,x));
+  let g=`<svg class="svgbox" viewBox="0 0 340 120" role="img" aria-label="Sayı doğrusu"><line x1="14" y1="60" x2="326" y2="60" stroke="#5D6B85" stroke-width="2" stroke-linecap="round"/>`;
+  for(let v=lo;v<=hi;v+=s)g+=`<line x1="${X(v)}" y1="54" x2="${X(v)}" y2="66" stroke="#5D6B85" stroke-width="1.5"/><text x="${X(v)}" y="82" font-size="10.5" text-anchor="middle" fill="#5D6B85">${fmt(v)}</text>`;
+  if(est!==act)g+=`<line x1="${X(est)}" y1="60" x2="${X(act)}" y2="60" stroke="#F5B700" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+  g+=`<path d="M${X(est)-8} 38 L${X(est)+8} 38 L${X(est)} 54 Z" fill="#2B55C9"/><text x="${cl(X(est))}" y="26" font-size="12" font-weight="700" text-anchor="middle" fill="#2B55C9">Tahmin: ${fmt(est)}</text>`;
+  g+=`<circle cx="${X(act)}" cy="60" r="7" fill="#1E9E5A" stroke="#fff" stroke-width="2"/><text x="${cl(X(act))}" y="108" font-size="12" font-weight="700" text-anchor="middle" fill="#1E9E5A">Gerçek: ${fmt(act)}</text>`;
+  return g+'</svg>';
+}
+function thRender(){
+  const r=TH.rounds[TH.i],sign=r.op==='+'?'+':'−';
+  let h=infoCard(TH.info,'th','<b>Yuvarlama kuralı:</b> yuvarlayacağın basamağın hemen sağındaki rakama bak. Rakam 5 ya da daha büyükse sayı yukarı, 5\'ten küçükse aşağı yuvarlanır.<br><b>Neden tahmin?</b> Gerçek sonuç tahmine çok uzaksa bir yerde hata yapmış olabilirsin. Tahmin, sonucu kontrol etmene yardım eder.');
+  h+='<div class="dots">'+TH.rounds.map((q,i)=>`<i class="${q.done?(q.mistake?'no':'ok'):(i===TH.i?'cur':'')}"></i>`).join('')+'</div>';
+  h+=`<div class="card"><div class="muted" style="text-align:center">Tur ${TH.i+1} / 6</div><div class="bigop">${fmt(r.a)} ${sign} ${fmt(r.b)}</div>`;
+  if(r.stage==='level'){
+    h+='<p class="muted" style="text-align:center;margin:0 0 12px">Tahmin için sayıları hangi basamağa yuvarlayacaksın?</p><div class="opts">';
+    LV.forEach((l,i)=>{const ok=thAllowed(r,l.p);h+=`<button class="chip" data-a="th:lv" data-i="${i}" ${ok?'':'disabled'}>${l.name}${ok?'':'<br><small style="font-weight:500">uygun değil</small>'}</button>`});
+    h+='</div>';
+  }else{
+    const L=LV[r.lv],ra=rnd(r.a,L.p),rb=rnd(r.b,L.p);
+    h+=`<div class="muted" style="text-align:center;margin-bottom:6px">En yakın ${L.name} yuvarlıyoruz</div>`;
+    [[r.a,ra],[r.b,rb]].forEach(([n,q])=>{
+      h+=`<div class="rr"><div>${fmt(n)} <span style="color:var(--ink2)">→</span> <b style="color:var(--acc)">${fmt(q.v)}</b><small>${L.place} basamağındaki rakam ${q.d}: ${q.up?"5 ve üstü, yukarı":"5'ten küçük, aşağı"} yuvarlanır</small></div></div>`;
+    });
+    if(r.stage==='est'){
+      h+=`<div class="eq" style="margin-top:12px">${fmt(ra.v)} ${sign} ${fmt(rb.v)} = ?</div>`;
+      h+=`<input class="inp ${r.flash?'shake':''}" id="in" inputmode="numeric" autocomplete="off" placeholder="Tahmini sonuç"><button class="btn" data-a="th:submit" data-submit>Tahminimi söyle</button>`;
+      if(r.msg)h+=`<div class="fb bad">${r.msg}</div>`;
+      h+='<div style="text-align:center"><button class="link" data-a="th:back">Başka basamağa yuvarla</button></div>';
+    }else{
+      const act=thAct(r),diff=Math.abs(act-r.est),rel=diff/act;
+      h+=`<div class="rr" style="margin-top:6px"><div>Tahminin<small>${fmt(ra.v)} ${sign} ${fmt(rb.v)}</small></div><b style="color:var(--acc)">${fmt(r.est)}</b></div>`;
+      h+=`<div class="rr"><div>Gerçek sonuç<small>${fmt(r.a)} ${sign} ${fmt(r.b)}</small></div><b style="color:var(--ok)">${fmt(act)}</b></div>`;
+      h+=nlSVG(r.est,act);
+      const txt=diff===0?'Tam isabet! Tahminin gerçek sonuçla aynı.':(rel<=.05?'Çok yakınsın!':(rel<=.15?'Yakınsın.':'Biraz uzak kaldın.'));
+      h+=`<div class="fb ${rel<=.15?'ok':'tip'}"><b>${txt}</b> Aradaki fark: ${fmt(diff)}.${rel>.15?' Daha küçük bir basamağa yuvarlarsan tahminin gerçeğe daha çok yaklaşır.':''}<br>${r.mistake?'İlk denemende yanlış yaptığın için puan almadın.':(r.pts.bonus?'+10 puan ve +5 bonus.':'+10 puan.')}</div>`;
+      h+=`<div style="margin-top:12px"><button class="btn" data-a="th:next">${TH.i<5?'Sonraki tur':'Özet'}</button></div>`;
+    }
+  }
+  h+='</div>';
+  r.flash=false;
+  if(TH.rounds.every(q=>q.done)&&TH.i===5&&r.stage==='reveal'&&TH.fin){
+    h+=sumCard(TH.rounds.filter(q=>!q.mistake).length,6,'th:reset','turdan');
+  }
+  return h;
+}
+
+/* =====================================================
+   3. KAYIP SAYI
+===================================================== */
+function ksGen(){
+  return ['A','C','B','A','C','B'].map((t,i)=>{
+    const big=i>=2;let q;
+    if(t==='A'){const a=big?R(10000,60000):R(1200,5500),x=big?R(3000,35000):R(1200,4500);q={t,whole:a+x,p1:a,p2:x,unk:'p2',known:[a,a+x]}}
+    else if(t==='B'){const b=big?R(3000,40000):R(1200,4500),c=big?R(5000,50000):R(1200,4500);q={t,whole:b+c,p1:b,p2:c,unk:'whole',known:[b,c]}}
+    else{const x=big?R(3000,45000):R(1200,4500),c=big?R(3000,45000):R(1200,4500);q={t,whole:x+c,p1:x,p2:c,unk:'p1',known:[x+c,c]}}
+    q.ans=q[q.unk];
+    const X=q.known[0],Y=q.known[1],bg=Math.max(X,Y),sm=Math.min(X,Y);
+    q.opts=shuffle([{label:`Toplama: ${fmt(sm)} + ${fmt(bg)}`,val:sm+bg},{label:`Çıkarma: ${fmt(bg)} − ${fmt(sm)}`,val:bg-sm},{label:`Çıkarma: ${fmt(sm)} − ${fmt(bg)}`,val:sm-bg}]);
+    q.stage='op';q.mistake=false;q.msg=null;q.flash=false;q.done=false;q.chosen=null;q.pts=null;
+    return q;
+  });
+}
+let KS={qs:ksGen(),i:0,info:false};
+function ksEq(q,showAns){
+  const u=showAns?fmt(q.ans):'?';
+  if(q.t==='A')return `${fmt(q.p1)} + ${u} = ${fmt(q.whole)}`;
+  if(q.t==='B')return `${u} − ${fmt(q.p1)} = ${fmt(q.p2)}`;
+  return `${fmt(q.whole)} − ${u} = ${fmt(q.p2)}`;
+}
+function ksHint(q){
+  if(q.t==='A')return 'Toplam, toplananların birleşimidir. Verilmeyen toplananı bulmak için toplamdan bilinen toplananı çıkarırız.';
+  if(q.t==='B')return 'Eksilen, çıkan ile farkın toplamıdır. Verilmeyen eksileni bulmak için çıkan ile farkı toplarız.';
+  return 'Eksilenden çıkan çıkarılınca fark kalır. Verilmeyen çıkanı bulmak için eksilenden farkı çıkarırız.';
+}
+function stripSVG(q,filled){
+  const lab=q.t==='A'?['toplam','toplanan','toplanan']:['eksilen','çıkan','fark'];
+  const TW=300,x0=10;
+  let w1=TW*q.p1/(q.p1+q.p2);w1=Math.max(78,Math.min(TW-78,w1));const w2=TW-w1;
+  const bar=(x,y,w,val,unk,label,ly)=>{
+    const isU=unk&&!filled;
+    const fill=isU?'#FFF6D6':(unk?'#E6F6EC':'#E8EEFC'),stroke=isU?'#F5B700':(unk?'#1E9E5A':'#2B55C9');
+    return `<rect x="${x}" y="${y}" width="${w}" height="34" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2" ${isU?'stroke-dasharray="5 4"':''}/><text x="${x+w/2}" y="${y+23}" font-size="16" font-weight="800" text-anchor="middle" fill="#1B2A4A">${isU?'?':fmt(val)}</text><text x="${x+w/2}" y="${ly}" font-size="11" text-anchor="middle" fill="#5D6B85">${label}</text>`;
+  };
+  let g=`<svg class="svgbox" viewBox="0 0 320 140" role="img" aria-label="Şerit modeli">`;
+  g+=`<path d="M${x0} 58 V72 M${x0+TW} 58 V72" stroke="#5D6B85" stroke-width="1.5" fill="none"/>`;
+  g+=bar(x0,22,TW,q.whole,q.unk==='whole',lab[0],16);
+  g+=bar(x0,82,w1,q.p1,q.unk==='p1',lab[1],132);
+  g+=bar(x0+w1,82,w2,q.p2,q.unk==='p2',lab[2],132);
+  return g+'</svg>';
+}
+function ksRender(){
+  const q=KS.qs[KS.i];
+  let h=infoCard(KS.info,'ks','<b>Şerit modeli:</b> üstteki uzun şerit bütündür (toplam ya da eksilen). Altındaki parçalar bütünü oluşturur.<br><b>Toplama:</b> toplam = toplanan + toplanan.<br><b>Çıkarma:</b> eksilen = çıkan + fark.<br>Verilmeyen sayıyı bulduktan sonra işlemi yeniden yazıp kontrol et.');
+  h+='<div class="dots">'+KS.qs.map((x,i)=>`<i class="${x.done?(x.mistake?'no':'ok'):(i===KS.i?'cur':'')}"></i>`).join('')+'</div>';
+  h+=`<div class="card"><div class="muted" style="text-align:center">Soru ${KS.i+1} / 6</div><div class="eq">${ksEq(q,q.done)}</div>`;
+  h+=stripSVG(q,q.done);
+  if(q.stage==='op'){
+    h+='<h2 style="margin-top:12px;text-align:center">Hangi işlemi yapmalıyım?</h2><div class="opts col '+(q.flash?'shake':'')+'">';
+    q.opts.forEach((o,i)=>{h+=`<button class="chip" data-a="ks:op" data-i="${i}">${o.label}</button>`});
+    h+='</div>';
+    if(q.msg)h+=`<div class="fb bad">${q.msg}</div>`;
+  }else if(q.stage==='val'){
+    h+=`<div class="fb in" style="margin-top:10px">Seçtiğin işlem: <b>${q.chosen.label.split(': ')[1]}</b>. Sonucu yaz.</div>`;
+    h+=`<div style="margin-top:12px"><input class="inp ${q.flash?'shake':''}" id="in" inputmode="numeric" autocomplete="off" placeholder="Verilmeyen sayı kaç?"><button class="btn" data-a="ks:submit" data-submit>Kontrol et</button></div>`;
+    if(q.msg)h+=`<div class="fb bad">${q.msg}</div>`;
+  }else{
+    h+=`<div class="fb ok" style="margin-top:12px"><b>Doğru!</b> Kontrol: ${ksEq(q,true)} ✓<br>${q.mistake?'Bir yanlışın olduğu için bu soruda puan almadın.':(q.pts.bonus?'+10 puan ve +5 bonus.':'+10 puan.')}</div>`;
+    h+=`<div style="margin-top:12px"><button class="btn" data-a="ks:next">${KS.i<5?'Sonraki soru':'Özet'}</button></div>`;
+  }
+  q.flash=false;
+  h+='</div>';
+  if(KS.fin)h+=sumCard(KS.qs.filter(x=>!x.mistake).length,6,'ks:reset','sorudan');
+  return h;
+}
+
+/* =====================================================
+   4. MİNİ MARKET
+===================================================== */
+const PRODUCTS=[
+ {cat:'Ayakkabı',ic:'shoe',items:[{id:'spor',name:'Spor ayakkabı',price:4750,col:'#2B55C9'},{id:'bot',name:'Deri bot',price:7890,col:'#8A5A2B'}]},
+ {cat:'Çanta',ic:'bag',items:[{id:'sirt',name:'Sırt çantası',price:2950,col:'#1E9E5A'},{id:'omuz',name:'Omuz çantası',price:6480,col:'#D64545'}]},
+ {cat:'Mont',ic:'coat',items:[{id:'sisme',name:'Şişme mont',price:8990,col:'#F58A00'},{id:'kis',name:'Kışlık mont',price:9750,col:'#5D6B85'}]}
+];
+const ALLP=PRODUCTS.flatMap((g,gi)=>g.items.map(it=>Object.assign({gi},it)));
+const byId=id=>ALLP.find(x=>x.id===id);
+const ICON={
+ shoe:c=>`<svg viewBox="0 0 56 44"><path d="M5 30c0-5 3-8 7-8h8l5-9 9 5c7 2 13 5 17 8v10H5z" fill="${c}"/><rect x="5" y="36" width="47" height="4" rx="2" fill="#1B2A4A" opacity=".25"/></svg>`,
+ bag:c=>`<svg viewBox="0 0 56 44"><rect x="10" y="16" width="36" height="24" rx="6" fill="${c}"/><path d="M20 16v-3a8 8 0 0 1 16 0v3" fill="none" stroke="${c}" stroke-width="3.5"/></svg>`,
+ coat:c=>`<svg viewBox="0 0 56 44"><path d="M19 4l9 6 9-6 11 9-5 11-4-2v18H17V22l-4 2L8 13z" fill="${c}"/><path d="M28 10v32" stroke="#fff" stroke-width="1.5" opacity=".6"/></svg>`
+};
+const PH=['Verilenler','İstenen','Tahmin','İşlem','Kontrol'];
+const cartTotal=t=>t.cart.filter(Boolean).map(byId).reduce((s,x)=>s+x.price,0);
+function mkTasks(){
+  const cheap=PRODUCTS.map(g=>g.items.reduce((m,x)=>x.price<m.price?x:m));
+  const idx=ids=>PRODUCTS.map((g,gi)=>{const f=ids.find(id=>byId(id).gi===gi);return f||null});
+  return [
+   {title:'En ucuz alışveriş',budget:null,lock:false,cart:[null,null,null],
+    given:'Üç kategori var: ayakkabı, çanta ve mont. Her birinden bir ürün alacaksın.',asked:'En ucuz ürünlerle alışverişi tamamlarsan kaç TL ödersin?',
+    steps:[{k:'pick',ph:0,prompt:'Her kategoriden en ucuz ürünü seç.',cheap:cheap.map(x=>x.id)},
+           {k:'num',ph:3,prompt:'Sepetteki ürünlerin toplamı kaç TL?',hide:['total'],ans:t=>cartTotal(t),hint:'Üç fiyatı alt alta yazıp birler basamağından başlayarak topla. Eldeyi unutma.'}]},
+   {title:'Bütçe yeter mi?',budget:30000,lock:true,cart:idx(['bot','omuz','kis']),
+    given:'Bütçen 30 000 TL. Deri bot, Omuz çantası ve Kışlık mont almak istiyorsun.',asked:'Paran yeter mi? Önce tahmin et, sonra hesapla.',
+    steps:[{k:'num',ph:2,prompt:'Tahmin: her fiyatı en yakın binliğe yuvarla ve topla. Tahminin kaç TL?',hide:['total','left'],ans:t=>t.cart.filter(Boolean).map(byId).reduce((s,x)=>s+rnd(x.price,1000).v,0),hint:'Yüzler basamağına bak: 5 ve üstüyse yukarı, değilse aşağı yuvarla. Sonra üç binliği topla.'},
+           {k:'num',ph:3,prompt:'Şimdi gerçek toplamı bul. Sepet toplamı kaç TL?',hide:['total','left'],ans:t=>cartTotal(t),hint:'Gerçek fiyatları topla. Sonucun tahmine yakın olmalı.'},
+           {k:'choice',ph:4,prompt:'Bütçen bu sepete yeter mi?',hide:['left'],opts:()=>[{l:'Evet, yeter',v:'y'},{l:'Hayır, yetmez',v:'n'}],correct:t=>cartTotal(t)<=t.budget?'y':'n',hint:'Sepet toplamını bütçeyle karşılaştır.'}]},
+   {title:'Ne kadar artar?',budget:25000,lock:false,cart:[null,null,null],
+    given:'Bütçen 25 000 TL. Her kategoriden dilediğin ürünü seçebilirsin.',asked:'Alışverişten sonra bütçenden ne kadar artar?',
+    steps:[{k:'pick',ph:1,confirm:true,prompt:'Her kategoriden bir ürün seç, sonra sepeti onayla.'},
+           {k:'num',ph:3,prompt:'Bütçeden ne kadar artar? (Bütçe − sepet toplamı)',hide:['left'],ans:t=>t.budget-cartTotal(t),hint:'Artan para = bütçe − sepet toplamı. Onluk bozmayı unutma.'}]},
+   {title:'Hangi çantayı alırsın?',budget:22000,lock:true,cart:idx(['bot','kis']),
+    given:'Bütçen 22 000 TL. Deri bot ve Kışlık mont aldın.',asked:'Kalan parayla hangi çantayı alabilirsin?',
+    steps:[{k:'num',ph:3,prompt:'Önce hesapla: bot ve mont alınca kaç TL kalır?',hide:['total','left'],ans:t=>t.budget-cartTotal(t),hint:'Önce bot ile montun fiyatını topla, sonra toplamı bütçeden çıkar.'},
+           {k:'choice',ph:4,prompt:'Kalan parayla hangi çantayı alabilirsin?',hide:[],opts:()=>[{l:'Sırt çantası',v:'sirt'},{l:'Omuz çantası',v:'omuz'},{l:'İkisini de',v:'sirt,omuz'},{l:'Hiçbirini',v:''}],
+             correct:t=>{const left=t.budget-cartTotal(t);return PRODUCTS[1].items.filter(x=>x.price<=left).map(x=>x.id).join(',')},hint:'Çantaların fiyatını kalan parayla karşılaştır. Kalan paradan pahalı olanı alamazsın.'}]}
+  ].map(t=>Object.assign(t,{step:0,mistake:false,done:false,msg:null,flash:false,pts:null}));
+}
+let MK={tasks:mkTasks(),i:0,info:false};
+function mkCheck(t){return t.steps.length}
+function mkAdvance(t){
+  t.step++;t.msg=null;
+  if(t.step>=t.steps.length){t.done=true;t.pts=award(!t.mistake)}
+}
+function mkKontrol(t){
+  const items=t.cart.filter(Boolean).map(byId),tot=cartTotal(t);
+  let s=items.map(x=>fmt(x.price)).join(' + ')+' = '+fmt(tot)+' TL';
+  if(t.budget!==null){
+    s+=tot<=t.budget?`<br>${fmt(t.budget)} − ${fmt(tot)} = ${fmt(t.budget-tot)} TL artar`:`<br>${fmt(tot)} − ${fmt(t.budget)} = ${fmt(tot-t.budget)} TL eksik`;
+  }
+  return s;
+}
+function mkPanel(t){
+  const items=t.cart.filter(Boolean).map(byId),tot=cartTotal(t);
+  const st=!t.done&&t.steps[t.step],hide=(st&&st.hide)||[];
+  const q='<span class="q">?</span>';
+  let h='<div class="card"><h2>Sepetin</h2>';
+  h+=items.length?items.map(x=>`<div class="rr"><span>${x.name}</span><b>${fmt(x.price)} TL</b></div>`).join(''):'<div class="muted">Sepet boş.</div>';
+  h+=`<div class="rr" style="margin-top:4px"><span><b>Sepet toplamı</b></span><b>${hide.includes('total')?q:fmt(tot)+' TL'}</b></div>`;
+  if(t.budget!==null){
+    h+=`<div class="rr"><span>Bütçe</span><b>${fmt(t.budget)} TL</b></div>`;
+    const left=t.budget-tot;
+    h+=`<div class="rr"><span><b>${left<0?'Bütçeyi aşan':'Kalan para'}</b></span><b class="${left<0?'neg':''}">${hide.includes('left')?q:fmt(Math.abs(left))+' TL'}</b></div>`;
+  }
+  return h+'</div>';
+}
+function mkRender(){
+  const t=MK.tasks[MK.i],st=t.steps[t.step];
+  let h=infoCard(MK.info,'mk','<b>Problem çözme adımları</b><br>1. <b>Verilenler:</b> soruda hangi sayılar var?<br>2. <b>İstenen:</b> ne bulmamız isteniyor?<br>3. <b>Tahmin:</b> sonuç yaklaşık kaç olur?<br>4. <b>İşlem:</b> hangi işlemi yapacağım?<br>5. <b>Kontrol:</b> sonuç mantıklı mı, tahmine yakın mı?');
+  h+='<div class="dots">'+MK.tasks.map((x,i)=>`<i class="${x.done?(x.mistake?'no':'ok'):(i===MK.i?'cur':'')}"></i>`).join('')+'</div>';
+  h+='<div class="mk"><div>';
+  h+=`<div class="card"><div class="muted">Görev ${MK.i+1} / 4</div><h2 style="font-size:17px;margin-top:2px">${t.title}</h2>`;
+  h+=`<div class="muted"><b>Verilenler:</b> ${t.given}<br><b>İstenen:</b> ${t.asked}</div>`;
+  const cur=t.done?4:st.ph;
+  h+='<div class="pills">'+PH.map((p,i)=>`<span class="pill ${i===cur?'on':''}">${p}</span>`).join('')+'</div>';
+  if(t.done){
+    h+=`<div class="fb ok"><b>Harika!</b> Kontrol:<br>${mkKontrol(t)}<br>${t.mistake?'Bir yanlış deneme olduğu için puan almadın.':(t.pts.bonus?'+10 puan ve +5 bonus.':'+10 puan.')}</div>`;
+    h+=`<div style="margin-top:12px"><button class="btn" data-a="mk:next">${MK.i<3?'Sonraki görev':'Özet'}</button></div>`;
+  }else{
+    h+=`<div class="fb in">${st.prompt}</div>`;
+    if(st.k==='num'){
+      h+=`<div style="margin-top:12px"><input class="inp ${t.flash?'shake':''}" id="in" inputmode="numeric" autocomplete="off" placeholder="TL"><button class="btn" data-a="mk:submit" data-submit>Kontrol et</button></div>`;
+    }else if(st.k==='choice'){
+      h+=`<div class="opts ${st.opts().length>2?'two':'two'} ${t.flash?'shake':''}" style="margin-top:12px">`+st.opts().map(o=>`<button class="chip" data-a="mk:choice" data-v="${o.v}">${o.l}</button>`).join('')+'</div>';
+    }else if(st.k==='pick'&&st.confirm){
+      h+=`<div style="margin-top:12px"><button class="btn" data-a="mk:confirm" ${t.cart.every(Boolean)?'':'disabled'}>Sepeti onayla</button></div>`;
+    }
+    if(t.msg)h+=`<div class="fb bad">${t.msg}</div>`;
+  }
+  h+='</div>';
+  h+=mkPanel(t)+'</div><div>';
+  h+='<div class="card"><h2>Mağaza</h2>';
+  PRODUCTS.forEach((g,gi)=>{
+    h+=`<div class="cat">${g.cat}</div><div class="shelf">`;
+    g.items.forEach(it=>{
+      const sel=t.cart[gi]===it.id;
+      h+=`<button class="prod ${sel?'sel':''} ${t.lock||t.done?'lock':''}" data-a="mk:pick" data-id="${it.id}">${ICON[g.ic](it.col)}<div class="nm">${it.name}</div><div class="pr">${fmt(it.price)} TL</div></button>`;
+    });
+    h+='</div>';
+  });
+  h+='</div></div></div>';
+  t.flash=false;
+  if(MK.fin)h+=sumCard(MK.tasks.filter(x=>!x.mistake).length,4,'mk:reset','görevden');
+  return h;
+}
+
+/* =====================================================
+   Eylemler
+===================================================== */
+const ACT={
+ 'bl:op':d=>{BL.i=+d.i;render()},
+ 'bl:main':()=>blMain(),
+ 'bl:col':d=>{const s=BL.ops[BL.i];if(!s||s.finished)return;const st=blStatus(s),c=+d.c;
+   if(((st.k==='merge'||st.k==='remove')&&c===s.c)||(st.k==='break'&&st.src===c))blMain()},
+ 'bl:ans':d=>blAnswer(+d.d),
+ 'bl:next':()=>{const n=BL.ops.findIndex(x=>!x||!x.finished);BL.i=n>=0?n:BL.i;render()},
+ 'bl:restart':()=>{BL.ops[BL.i]=null;render()},
+ 'bl:reset':()=>{BL={i:0,ops:[null,null,null,null],info:false};render()},
+ 'th:lv':d=>{const r=TH.rounds[TH.i];r.lv=+d.i;r.stage='est';r.msg=null;render()},
+ 'th:back':()=>{const r=TH.rounds[TH.i];r.stage='level';r.msg=null;render()},
+ 'th:submit':()=>{
+   const r=TH.rounds[TH.i],v=parseNum($('#in').value);if(v===null)return;
+   if(v===thEstAns(r)){r.est=v;r.stage='reveal';r.done=true;r.msg=null;r.pts=award(!r.mistake)}
+   else{r.mistake=true;r.flash=true;const L=LV[r.lv];r.msg=`Önce yuvarlanmış sayılara bak: ${fmt(rnd(r.a,L.p).v)} ${r.op==='+'?'+':'−'} ${fmt(rnd(r.b,L.p).v)}. Bu işlemin sonucunu yaz.`}
+   render()},
+ 'th:next':()=>{if(TH.i<5){TH.i++}else{TH.fin=true}render()},
+ 'th:reset':()=>{TH={rounds:thGen(),i:0,info:false};render()},
+ 'ks:op':d=>{
+   const q=KS.qs[KS.i],o=q.opts[+d.i];
+   if(o.val===q.ans){q.chosen=o;q.stage='val';q.msg=null}
+   else{q.mistake=true;q.flash=true;q.msg=(o.val<0?'Küçük sayıdan büyük sayı çıkaramayız. ':'Bu işlem verilmeyen sayıyı bulmaz. ')+ksHint(q)}
+   render()},
+ 'ks:submit':()=>{
+   const q=KS.qs[KS.i],v=parseNum($('#in').value);if(v===null)return;
+   if(v===q.ans){q.stage='done';q.done=true;q.msg=null;q.pts=award(!q.mistake)}
+   else{q.mistake=true;q.flash=true;q.msg='Tam değil. İşlemi bir daha yap; bulduğun sayıyı işlemde yerine yazınca eşitlik doğru çıkmalı.'}
+   render()},
+ 'ks:next':()=>{if(KS.i<5)KS.i++;else KS.fin=true;render()},
+ 'ks:reset':()=>{KS={qs:ksGen(),i:0,info:false};render()},
+ 'mk:pick':d=>{
+   const t=MK.tasks[MK.i];if(t.lock||t.done)return;const st=t.steps[t.step];if(!st||st.k!=='pick')return;
+   const it=byId(d.id);t.cart[it.gi]=t.cart[it.gi]===it.id?null:it.id;t.msg=null;
+   if(st.cheap&&t.cart.every(Boolean)){
+     if(PRODUCTS.every((g,gi)=>t.cart[gi]===st.cheap[gi]))mkAdvance(t);
+     else{t.mistake=true;t.msg='Her kategoride en ucuz ürünü seçmelisin. Fiyatları karşılaştır.'}
+   }
+   render()},
+ 'mk:confirm':()=>{const t=MK.tasks[MK.i];if(t.cart.every(Boolean))mkAdvance(t);render()},
+ 'mk:submit':()=>{
+   const t=MK.tasks[MK.i],st=t.steps[t.step],v=parseNum($('#in').value);if(v===null)return;
+   if(v===st.ans(t))mkAdvance(t);
+   else{t.mistake=true;t.flash=true;t.msg='Tam değil. '+st.hint}
+   render()},
+ 'mk:choice':d=>{
+   const t=MK.tasks[MK.i],st=t.steps[t.step];
+   if(d.v===st.correct(t))mkAdvance(t);
+   else{t.mistake=true;t.flash=true;t.msg='Bir daha düşün. '+st.hint}
+   render()},
+ 'mk:next':()=>{if(MK.i<3)MK.i++;else MK.fin=true;render()},
+ 'mk:reset':()=>{MK={tasks:mkTasks(),i:0,info:false};render()},
+ 'info':d=>{({bl:BL,th:TH,ks:KS,mk:MK})[d.k].info=!({bl:BL,th:TH,ks:KS,mk:MK})[d.k].info;render()}
+};
+let cur='bl';
+const RND={bl:blRender,th:thRender,ks:ksRender,mk:mkRender};
+function render(){
+  const v=$('#view');v.innerHTML=RND[cur]();
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.tab===cur));
+  const f=(window.matchMedia&&matchMedia('(hover:hover)').matches)?$('#in'):null;if(f)f.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){cur=tb.dataset.tab;render();return}
+  const t=e.target.closest('[data-a]');
+  if(!t||t.disabled)return;
+  const fn=ACT[t.dataset.a];if(fn)fn(t.dataset);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='in'){const b=$('[data-submit]');if(b)b.click()}
+});
+
+render();
+})();
+</script>
+</body>
+</html>
