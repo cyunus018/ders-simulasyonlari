@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basamak Makinesi · Basamak değeri ve çözümleme</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#2B55C9;--accSoft:#E8EEFC;--ok:#1E9E5A;--okSoft:#E3F5EB;--bad:#D64545;--badSoft:#FBE9E9;--warn:#F5B700;--warnSoft:#FFF6D6;--sh:0 1px 2px rgba(27,42,74,.05),0 6px 20px rgba(27,42,74,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+button{font-family:inherit;color:inherit}
+.app{max-width:760px;margin:0 auto;padding:14px 14px 20px}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px;gap:8px}
+h1{font-size:24px;margin:0;letter-spacing:-.4px;line-height:1.1}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--ink2);letter-spacing:0;margin-top:3px}
+h2{font-size:18px;margin:6px 0 8px;letter-spacing:-.2px;line-height:1.3}
+h3{margin:0}
+.badge{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--acc);box-shadow:var(--sh);white-space:nowrap;transition:transform .25s}
+.badge.pop{transform:scale(1.12)}
+.fl{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--ok);font-size:18px;animation:fl 1s ease-out forwards}
+@keyframes fl{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#E9EEF8;padding:4px;border-radius:16px;margin-bottom:14px}
+.seg button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink2);min-height:44px;cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-selected=true]{background:#fff;color:var(--acc);box-shadow:0 1px 4px rgba(27,42,74,.14)}
+@media(max-width:520px){.seg{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);border:1px solid var(--line)}
+.card+.card{margin-top:12px}
+.muted{color:var(--ink2);font-size:14px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
+.chip{background:var(--accSoft);color:var(--acc);font-weight:700;font-size:12px;border-radius:999px;padding:4px 10px}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB;display:block}
+.dots i.cur{background:var(--acc)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 22px;font-size:16px;font-weight:700;min-height:48px;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+.btn.ghostb{background:var(--accSoft);color:var(--acc)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.fb{min-height:0;margin-top:10px;border-radius:14px;padding:0;font-size:14.5px;transition:all .25s}
+.fb.show{padding:11px 14px}
+.fb.ok{background:var(--okSoft);color:#14663B}.fb.no{background:var(--badSoft);color:#9B2C2C}.fb.warn{background:var(--warnSoft);color:#7A5B00}.fb.info{background:var(--accSoft);color:#1F3F96}
+.panel[hidden]{display:none}
+.panel{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* basamak tablosu */
+.tw{position:relative;margin:8px 0 4px;touch-action:pan-y}
+.pt{display:flex;gap:6px}
+.pt-g{flex:1;border-radius:12px;padding:5px 2px 4px;min-width:0}
+.pt-gh{font-size:10px;font-weight:800;text-align:center;color:var(--tk);letter-spacing:.1px;white-space:nowrap;overflow:hidden}
+.pt-gc{display:flex;margin-top:2px}
+.pt-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;border-radius:8px;transition:background .2s}
+.pt-lb{font-size:9px;color:var(--ink2);height:13px;line-height:13px;font-weight:600}
+.pt-lb.cn{color:var(--acc);font-weight:800;font-size:11px}
+.pt-d{height:46px;width:94%;display:grid;place-items:center;font-size:clamp(16px,5vw,22px);font-weight:700;font-variant-numeric:tabular-nums;border-radius:8px;background:rgba(255,255,255,.75);color:var(--ink);transition:background .2s,color .2s,transform .25s}
+.pt-d.ph{color:#B7C1D6}
+.pt-d.zr{color:#8A97B1}
+.pt-d.ds{border:1.5px dashed #B7C1D6;background:rgba(255,255,255,.9)}
+.pt-d.bl{background:transparent}
+.pt-col.hov{background:rgba(43,85,201,.16)}
+.pt-col.hov .pt-d{outline:2px solid var(--acc)}
+.pt-d.mk{background:var(--bad);color:#fff;transform:scale(1.06)}
+.pt-d.hit{background:var(--acc);color:#fff}
+.pt-d.tap{cursor:pointer;background:#fff}
+.pt-d.done{background:var(--ok);color:#fff}
+.pt-d.set{background:var(--acc);color:#fff;animation:pop .35s}
+.pt-d.qm{background:#fff;border:2px dashed var(--warn);color:#B58900;animation:pulse 1.2s infinite}
+.pt-d.fill{background:#fff;color:var(--acc);border:2px solid var(--acc);animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes pulse{50%{opacity:.5}}
+.pt-col.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pt-col.cnt{background:rgba(43,85,201,.14)}
+.rcard{position:absolute;top:34px;height:46px;width:34px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;box-shadow:0 4px 12px rgba(43,85,201,.4);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .25s ease,background .2s;z-index:3}
+.rcard.drag{cursor:grabbing;transition:none;box-shadow:0 10px 24px rgba(43,85,201,.5);transform:scale(1.1)}
+.rcard.good{background:var(--ok)}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ro>div{min-height:66px;background:#F6F8FC;border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-width:0}
+.ro small{display:block;font-size:11.5px;color:var(--ink2)}
+.ro b{font-size:17px;display:block}
+.ro b.big{color:var(--acc)}
+.fm{text-align:center;font-size:15px;color:var(--ink2);margin-top:8px;min-height:22px}
+.fm b{color:var(--ink)}
+.mv{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+.arr{width:56px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:26px;line-height:1;font-weight:700;color:var(--acc);cursor:pointer;box-shadow:var(--sh)}
+.arr:active{transform:scale(.95)}.arr:disabled{opacity:.35}
+/* değer kartları */
+.vcard{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:var(--acc);color:#fff;border-radius:14px;padding:8px 12px;min-height:46px;font-weight:800;font-size:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 6px rgba(43,85,201,.3);transition:transform .15s,opacity .2s;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vcard.sel{outline:3px solid var(--warn);transform:translateY(-3px)}
+.vcard.lift{opacity:.3}
+.vcard.ghost{position:fixed;z-index:80;pointer-events:none;transform:scale(1.08);box-shadow:0 10px 24px rgba(27,42,74,.3);opacity:.95}
+.tray{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:64px;margin-top:12px;padding:10px;background:#F6F8FC;border-radius:16px;border:1px dashed #C9D3E8}
+.tray .empty{color:var(--ink2);font-size:14px;align-self:center}
+.sumrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:58px;background:#F6F8FC;border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px}
+.sumrow .ph{color:var(--ink2);font-size:14px}
+.sumrow .pl{font-weight:800;color:var(--ink2)}
+.vchip{display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:1.5px solid var(--acc);color:var(--acc);border-radius:12px;padding:4px 10px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;animation:pop .3s}
+.vchip small{font-size:11px;font-weight:600;color:var(--ink2)}
+.vchip.hid{visibility:hidden}
+.flychip{position:fixed;z-index:80;pointer-events:none;background:var(--acc);color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:15px;white-space:nowrap}
+.eq{background:var(--okSoft);border:1.5px solid var(--ok);border-radius:16px;padding:12px;margin-top:12px;text-align:center;animation:in .35s}
+.eq h3{color:#14663B;font-size:18px;margin-bottom:6px}
+.eq .l{font-size:15px;line-height:1.7}
+.eq .l b{color:var(--ok);font-size:17px}
+.eq .l2{font-size:13.5px;color:var(--ink2);margin-top:4px}
+.expr{background:var(--accSoft);border-radius:14px;padding:10px 12px;text-align:center;font-weight:700;color:#1F3F96;font-size:15.5px;line-height:1.7;margin-top:4px;font-variant-numeric:tabular-nums}
+.sub{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:6px}
+.sub.c{background:var(--warnSoft);color:#7A5B00}
+/* şıklar */
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px;font-weight:600;cursor:pointer;min-height:52px;transition:all .2s;font-variant-numeric:tabular-nums}
+.op i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.op span{min-width:0;overflow-wrap:anywhere}
+.op:active{transform:scale(.99)}.op:disabled{cursor:default}
+.op.ok{background:var(--okSoft);border-color:var(--ok)}.op.no{background:var(--badSoft);border-color:var(--bad)}
+.qtext{font-size:17.5px;font-weight:700;margin:10px 0 0;line-height:1.4}
+.qnum{display:block;text-align:center;font-size:20px;letter-spacing:.3px;margin:10px 0 0;font-weight:800;color:var(--ink)}
+.qnum .m{color:#fff;background:var(--bad);border-radius:6px;padding:0 4px}
+.more{margin-top:8px}
+.more>button{background:none;border:0;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer;padding:6px 0}
+.more .box{background:var(--accSoft);border-radius:14px;padding:11px 14px;font-size:14.5px;margin-top:4px}
+/* özet */
+.sum{text-align:center;padding:10px 0 4px}
+.stars{font-size:44px;letter-spacing:6px;color:var(--warn);line-height:1.1}
+.stars .off{color:#D5DCEB}
+.sum h2{margin:8px 0 4px;font-size:20px}
+.sum .big{font-size:40px;font-weight:800;color:var(--acc);line-height:1.1}
+/* kural */
+.kbtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--acc);box-shadow:0 4px 16px rgba(27,42,74,.14);cursor:pointer;z-index:20;display:flex;gap:6px;align-items:center}
+.ov{position:fixed;inset:0;background:rgba(27,42,74,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.ov.open{opacity:1;pointer-events:auto}
+.sheet{visibility:hidden;position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;box-shadow:0 -10px 40px rgba(27,42,74,.2);max-height:88vh;overflow:auto}
+.sheet.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.grab{width:40px;height:5px;border-radius:3px;background:#D5DCEB;margin:0 auto 12px}
+.sheet h3{font-size:20px;margin-bottom:10px}
+.rule{display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.rule .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.rule p{margin:0;font-size:15.5px;min-width:0}.rule .ex{display:block;margin-top:5px;background:var(--accSoft);border-radius:12px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ex em{font-style:normal;color:var(--ok);font-weight:800}.ex u{text-decoration:none;color:var(--bad);font-weight:800}
+.sheet .btn{width:100%;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+<style>#r-v{font-size:clamp(14px,4.6vw,22px);overflow-wrap:anywhere}</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Basamak Makinesi<small>Basamak değeri ve çözümleme</small></h1>
+    <div class="badge" id="badge" aria-live="polite">Puan: <span id="score">0</span></div>
+  </header>
+  <div class="seg" role="tablist" id="seg"></div>
+  <main id="panels"></main>
+</div>
+<button class="kbtn" id="kbtn" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Kural</button>
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Basamak değeri ve çözümleme kuralı" aria-hidden="true">
+  <div class="grab"></div>
+  <h3>Basamak değeri ve çözümleme</h3>
+  <div class="rule"><span class="n">1</span><p><b>Basamak değeri = rakam × basamağın değeri.</b> Rakam aynı kalır, değeri bulunduğu basamağa göre değişir.<span class="ex">4 rakamı on binler basamağında: 4 × 10&nbsp;000 = <em>40&nbsp;000</em></span></p></div>
+  <div class="rule"><span class="n">2</span><p><b>Çözümleme = basamak değerlerinin toplamı.</b> Toplam, sayının kendisine eşittir. İki şekilde yazabiliriz.<span class="ex">2&nbsp;140&nbsp;503 = 2&nbsp;000&nbsp;000 + 100&nbsp;000 + 40&nbsp;000 + 500 + 3<br>2&nbsp;140&nbsp;503 = (2 × 1&nbsp;000&nbsp;000) + (1 × 100&nbsp;000) + (4 × 10&nbsp;000) + (5 × 100) + (3 × 1)</span></p></div>
+  <div class="rule"><span class="n">3</span><p><b>0 olan basamağın değeri 0'dır.</b> Çözümlemede yazmayız ama sayıyı yazarken 0 yer tutar. Atlarsak sayı değişir!<span class="ex">5&nbsp;000&nbsp;000 + 300&nbsp;000 + 70 + 2 = 5&nbsp;300&nbsp;072 (<u>5&nbsp;372</u> değil)</span></p></div>
+  <div class="rule"><span class="n">★</span><p><b>Bölükler sağdan üçer üçer ayrılır.</b> Birler, binler, milyonlar, milyarlar. Her bölükte birler, onlar, yüzler basamağı vardır.<span class="ex">4&nbsp;050&nbsp;002&nbsp;000: <em>4</em> milyarlar, <em>050</em> milyonlar, <em>002</em> binler, <em>000</em> birler bölüğü</span></p></div>
+  <button class="btn" id="kclose">Anladım</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NB=' ';
+/* Sayılar her yerde rakam dizgesi (string) olarak işlenir; 12 basamakta bile kayıp olmaz. */
+function fmtS(s){return String(s).replace(/\B(?=(\d{3})+(?!\d))/g,NB);}
+function V(d,k){return d===0?'0':String(d)+new Array(k+1).join('0');}   /* basamak değeri: d × 10^k */
+function P(k){return V(1,k);}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function range(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r;}
+var NAMES=['birler','onlar','yüzler','binler','on binler','yüz binler','milyonlar','on milyonlar','yüz milyonlar','milyarlar','on milyarlar','yüz milyarlar'];
+var GROUPS=['Birler','Binler','Milyonlar','Milyarlar'];
+function nm(k){return NAMES[k]+' basamağı';}
+/* sayı üretimi: s = soldan sağa rakam dizgesi */
+function randNum(L){var s=String(rnd(1,9));for(var i=1;i<L;i++)s+=rnd(0,9);return s;}
+function sparseNum(L,nz){ /* nz tane sıfırdan farklı rakam, baştaki dahil; kalanı 0 */
+  var ks=shuffle(range(0,L-2)).slice(0,nz-1);ks.push(L-1);var a=[];
+  for(var k=L-1;k>=0;k--)a.push(ks.indexOf(k)>=0?rnd(1,9):0);return a.join('');}
+function digAt(s,k){return +s.charAt(s.length-1-k);}
+function terms(s){var t=[];for(var k=s.length-1;k>=0;k--){var d=digAt(s,k);if(d)t.push({d:d,k:k});}return t;}
+function tSum(t){return t.map(function(x){return fmtS(V(x.d,x.k));}).join(' + ');}
+function tProd(t){return t.map(function(x){return '('+x.d+' × '+fmtS(P(x.k))+')';}).join(' + ');}
+/* sayıyı rakamla yazma şıkları */
+function writeOpts(s){
+  var skip=s.replace(/0/g,''),m=s.match(/0+/g).sort(function(a,b){return b.length-a.length;})[0],i=s.indexOf(m);
+  var less=s.slice(0,i)+s.slice(i+1);
+  return shuffle([{t:fmtS(s),ok:true},{t:fmtS(skip),ok:false,tag:'skip'},{t:fmtS(s+'0'),ok:false,tag:'extra'},{t:fmtS(less),ok:false,tag:'less'}]);
+}
+var TAGMSG={skip:'Bu şıkta 0 olan basamaklar atlanmış. Oysa 0 yer tutar; atlarsak diğer rakamlar kayar.',extra:'Bu şıkta bir basamak fazla. Basamakları tek tek sayıp kontrol et.',less:'Bu şıkta bir 0 eksik. Boş kalan her basamağa bir 0 yazılır.'};
+
+/* ---- puan ---- */
+var score=0,streak=0;
+function updBadge(){var b=document.getElementById('badge');document.getElementById('score').textContent=score;b.classList.add('pop');setTimeout(function(){b.classList.remove('pop');},260);}
+function floatPts(txt){var b=document.getElementById('badge').getBoundingClientRect();var f=el('div','fl',txt);f.style.left=(b.left+8)+'px';f.style.top=(b.bottom+4)+'px';document.body.appendChild(f);setTimeout(function(){f.remove();},1000);}
+function burst(n){
+  if(!document.body.animate)return;
+  var cols=['#2B55C9','#F5B700','#1E9E5A','#D64545','#7FA0F0'];
+  for(var i=0;i<n;i++){
+    var s=el('div','','★');s.style.cssText='position:fixed;z-index:70;pointer-events:none;left:'+(30+Math.random()*40)+'vw;top:40vh;font-size:'+(12+Math.random()*14)+'px;color:'+cols[i%cols.length];
+    document.body.appendChild(s);
+    var dx=(Math.random()-.5)*320,dy=-60-Math.random()*160;
+    var an=s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate('+(Math.random()*360)+'deg)',opacity:0}],{duration:1000,easing:'cubic-bezier(.2,.7,.3,1)'});
+    an.onfinish=(function(x){return function(){x.remove();};})(s);
+  }
+}
+function award(){streak++;var p=10,b=false;if(streak%3===0){p+=5;b=true;}score+=p;updBadge();floatPts('+'+p+(b?' bonus!':''));burst(14);return p;}
+function miss(){streak=0;}
+function dots(res,cur,n){var h='';for(var i=0;i<n;i++){var c=i<res.length?(res[i]?'ok':'no'):(i===cur?'cur':'');h+='<i class="'+c+'"></i>';}return '<div class="dots">'+h+'</div>';}
+function stars(c,t){var n=c>=t-1?3:(c>=t*0.625?2:(c>=t*0.375?1:0));var h='';for(var i=0;i<3;i++)h+=i<n?'★':'<span class="off">★</span>';return h;}
+var SUF=["'ı","'i","'si","'ü","'ü","'i","'sı","'si","'i","'u"];
+function summary(root,o){
+  var big=o.correct>=o.total-1;
+  root.innerHTML='<div class="card sum"><div class="stars">'+stars(o.correct,o.total)+'</div><h2>'+o.title+'</h2><div class="big">'+o.correct+' / '+o.total+'</div><p class="muted">'+o.of+' '+o.correct+SUF[o.correct]+' ilk denemede doğru.</p><p class="muted">'+(big?'Harikasın! Basamak değerlerini çok iyi biliyorsun.':(o.correct>=Math.ceil(o.total/2)?'Güzel gidiyorsun! Kural düğmesine bakıp bir daha dene.':'Sorun değil. Kuralı oku ve tekrar dene, daha iyi olacak.'))+'</p><div class="actions"><button class="btn" id="again">Tekrar oyna</button></div></div>';
+  root.querySelector('#again').onclick=o.restart;
+  burst(big?30:8);
+}
+function setFb(node,cls,html){node.className='fb show '+cls;node.innerHTML=html;}
+function clrFb(node){node.className='fb';node.innerHTML='';}
+function head(res,cur,n,label,extra){return '<div class="row between"><div class="row"><span class="chip">'+label+' '+(cur+1)+' / '+n+'</span>'+(extra||'')+'</div>'+dots(res,cur,n)+'</div>';}
+
+/* ---- basamak tablosu (4 bölük × 3 basamak) ---- */
+var TINTS=[['#F1E9FA','#6B3FA0'],['#FFF4D6','#8A6500'],['#E4F4EC','#1B6E49'],['#E9EEFB','#2B55C9']];
+var LBL=['bir','on','yüz'];
+function Tbl(){
+  var root=el('div','pt'),cols=[];
+  for(var g=3;g>=0;g--){
+    var gd=el('div','pt-g');gd.style.background=TINTS[g][0];gd.style.setProperty('--tk',TINTS[g][1]);
+    gd.appendChild(el('div','pt-gh',GROUPS[g]));
+    var gc=el('div','pt-gc');
+    for(var j=2;j>=0;j--){var k=g*3+j;var c=el('div','pt-col');c.dataset.k=k;c.appendChild(el('div','pt-lb',LBL[j]));c.appendChild(el('div','pt-d',''));cols[k]=c;gc.appendChild(c);}
+    gd.appendChild(gc);root.appendChild(gd);
+  }
+  var T={el:root,cols:cols,
+    d:function(k){return cols[k].lastChild;},
+    lb:function(k){return cols[k].firstChild;},
+    set:function(k,t,cls){var d=cols[k].lastChild;d.textContent=t;d.className='pt-d'+(cls?' '+cls:'');},
+    num:function(s,mark){ /* sayıyı tabloya yaz; baştaki boş basamaklar boş kalır */
+      for(var k=0;k<12;k++){if(k<s.length)T.set(k,s.charAt(s.length-1-k),mark===k?'mk':'');else T.set(k,'','bl');}},
+    colAtX:function(x){var best=-1,bd=1e9;cols.forEach(function(c,k){var r=c.getBoundingClientRect();var cx=(r.left+r.right)/2,dd=Math.abs(x-cx);if(dd<bd){bd=dd;best=k;}});return best;},
+    colAtPoint:function(x,y){var tr=root.getBoundingClientRect();if(y<tr.top-40||y>tr.bottom+40)return -1;var k=T.colAtX(x);var r=cols[k].getBoundingClientRect();if(x<r.left-8||x>r.right+8)return -1;return k;},
+    hov:function(k){cols.forEach(function(c,i){c.classList.toggle('hov',i===k);});}
+  };
+  return T;
+}
+/* sürükle / dokun yardımcısı (kartlar için) */
+function dragCard(node,o){
+  node.addEventListener('pointerdown',function(e){
+    if(o.disabled&&o.disabled())return;
+    var sx=e.clientX,sy=e.clientY,moved=false,ghost=null,pid=e.pointerId;
+    try{node.setPointerCapture(pid);}catch(x){}
+    function mv(ev){
+      if(!moved){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;moved=true;ghost=node.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('sel','lift');document.body.appendChild(ghost);node.classList.add('lift');}
+      ghost.style.left=(ev.clientX-ghost.offsetWidth/2)+'px';ghost.style.top=(ev.clientY-ghost.offsetHeight/2-30)+'px';
+      if(o.onHover)o.onHover(ev.clientX,ev.clientY-30);
+    }
+    function up(ev){
+      node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',cx);
+      if(ghost)ghost.remove();node.classList.remove('lift');if(o.onHover)o.onHover(-1,-1);
+      if(moved)o.onDrop(ev.clientX,ev.clientY-30);else o.onTap();
+    }
+    function cx(){node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',cx);if(ghost)ghost.remove();node.classList.remove('lift');if(o.onHover)o.onHover(-1,-1);}
+    node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',cx);
+  });
+}
+function fly(from,to,text,cb){
+  var a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  var g=el('div','flychip',text);g.style.left=a.left+'px';g.style.top=a.top+'px';document.body.appendChild(g);
+  if(!g.animate){g.remove();cb();return;}
+  var an=g.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'});
+  an.onfinish=function(){g.remove();cb();};
+}
+
+/* ---- sekmeler ---- */
+var TABS=[['yol','Rakam yolculuğu'],['deger','Rakamın değeri'],['coz','Çözümle – Birleştir'],['sinav','Sınav zamanı']];
+var seg=document.getElementById('seg'),panels=document.getElementById('panels');
+var roots={},xtoken=0;
+TABS.forEach(function(t,i){
+  var b=el('button','',t[1]);b.setAttribute('role','tab');b.dataset.t=t[0];b.setAttribute('aria-selected',i===0?'true':'false');
+  b.onclick=function(){showTab(t[0]);};seg.appendChild(b);
+  var p=el('section','panel');p.id='p-'+t[0];p.setAttribute('role','tabpanel');if(i)p.hidden=true;panels.appendChild(p);roots[t[0]]=p;
+});
+function showTab(id){
+  xtoken++;
+  seg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===id?'true':'false');});
+  TABS.forEach(function(t){roots[t[0]].hidden=t[0]!==id;});
+  window.scrollTo(0,0);
+  if(id==='yol'&&S1.place)S1.place(S1.pos,false);
+}
+window.addEventListener('resize',function(){if(S1.place)S1.place(S1.pos,false);});
+
+/* =============== 1. RAKAM YOLCULUĞU =============== */
+var S1={};
+function makeTasks1(){
+  var ds=shuffle(range(1,9)).slice(0,6),ks=shuffle(range(1,11)).slice(0,6),types=['val','name','val','val','name','val'];
+  return ds.map(function(d,i){return {d:d,k:ks[i],type:types[i]};});
+}
+function start1(){S1={tasks:makeTasks1(),i:0,res:[],pos:0,done:false,attempts:0};render1();}
+function render1(){
+  var root=roots.yol;
+  if(S1.i>=6){summary(root,{title:'Yolculuk bitti',correct:S1.res.filter(Boolean).length,total:6,of:'6 görevden',restart:start1});S1.place=null;return;}
+  var t=S1.tasks[S1.i];S1.done=false;S1.attempts=0;
+  do{S1.pos=rnd(0,11);}while(S1.pos===t.k);
+  var ins=t.type==='val'?'Kartı öyle bir yere koy ki <b>'+t.d+'</b> rakamının basamak değeri <b class="num">'+fmtS(V(t.d,t.k))+'</b> olsun.':'<b>'+t.d+'</b> rakamını <b>'+NAMES[t.k]+' basamağına</b> götür.';
+  root.innerHTML='<div class="card">'+head(S1.res,S1.i,6,'Görev')+'<h2>'+ins+'</h2><p class="muted" style="margin:0">Kartı sürükle, tabloya dokun ya da ‹ › oklarını kullan. Sonra “Burası!” de.</p>'+
+   '<div class="tw" id="tw"></div>'+
+   '<div class="ro"><div><small>Basamak adı</small><b id="r-nm"></b></div><div><small>Basamak değeri</small><b class="big num" id="r-v"></b></div></div>'+
+   '<div class="fm" id="r-fm"></div>'+
+   '<div class="mv"><button class="arr" id="aL" aria-label="Bir basamak sola">‹</button><button class="btn" id="chk">Burası!</button><button class="arr" id="aR" aria-label="Bir basamak sağa">›</button></div>'+
+   '<div class="fb" id="fb1" aria-live="polite"></div><div class="actions" id="act1"></div></div>';
+  var tw=root.querySelector('#tw'),tb=Tbl(),card=el('div','rcard',String(t.d));card.setAttribute('aria-label','Rakam kartı '+t.d);
+  tw.appendChild(tb.el);tw.appendChild(card);
+  var fb=root.querySelector('#fb1');
+  function refresh(){
+    var k=S1.pos;
+    for(var j=0;j<12;j++){tb.set(j,'0',j>k?'ph':'zr');}
+    tb.set(k,'',''); tb.d(k).style.visibility='hidden';
+    for(var j2=0;j2<12;j2++)if(j2!==k)tb.d(j2).style.visibility='';
+    root.querySelector('#r-nm').textContent=nm(k);
+    root.querySelector('#r-v').textContent=fmtS(V(t.d,k));
+    root.querySelector('#r-fm').innerHTML=k===0?'<b>'+t.d+'</b> × 1 = <b>'+t.d+'</b>':'<b>'+t.d+'</b> × '+fmtS(P(k))+' = <b>'+fmtS(V(t.d,k))+'</b>';
+    root.querySelector('#aL').disabled=S1.done||k>=11;root.querySelector('#aR').disabled=S1.done||k<=0;
+  }
+  function place(k,anim){
+    if(roots.yol.hidden)return;
+    var wr=tw.getBoundingClientRect(),cr=tb.d(k).getBoundingClientRect();
+    var cw=Math.max(cr.width,34);card.style.width=cw+'px';
+    card.style.transition=anim===false?'none':'';
+    card.style.left=(cr.left-wr.left+cr.width/2-cw/2)+'px';
+    card.style.top=(cr.top-wr.top)+'px';
+  }
+  function setPos(k,anim){S1.pos=k;refresh();place(k,anim);}
+  S1.place=place;
+  refresh();place(S1.pos,false);
+  function check(){
+    if(S1.done)return;S1.attempts++;var k=S1.pos;
+    if(k===t.k){
+      S1.done=true;card.classList.add('good');tb.cols[k].classList.add('cnt');
+      var first=S1.attempts===1;S1.res.push(first);
+      var p=first?award():(miss(),0);
+      if(!first)burst(6);
+      setFb(fb,'ok',(first?'Doğru! +'+p+' puan. ':'Buldun! ')+'<b>'+t.d+'</b> rakamı <b>'+nm(k)+'</b>nda: '+t.d+' × '+fmtS(P(k))+' = <b>'+fmtS(V(t.d,k))+'</b>.');
+      root.querySelector('#chk').disabled=true;refresh();
+      var last=S1.i===5;
+      root.querySelector('#act1').innerHTML='<button class="btn" id="nx1">'+(last?'Sonucu gör':'Sonraki görev')+'</button>';
+      root.querySelector('#nx1').onclick=function(){S1.i++;render1();window.scrollTo({top:0,behavior:'smooth'});};
+    }else{
+      miss();S1.failed=true;
+      var dir=k<t.k?'sola':'sağa';
+      var cl=tb.cols[k];cl.classList.remove('shake');void cl.offsetWidth;cl.classList.add('shake');
+      var msg;
+      if(t.type==='val')msg='Burada '+t.d+' rakamının değeri <b>'+fmtS(V(t.d,k))+'</b>. İstenen değer '+fmtS(V(t.d,t.k))+': '+t.d+' rakamının sağında <b>'+t.k+'</b> sıfır var. Yani rakam birler basamağından '+t.k+' basamak solda durur. Kartı biraz <b>'+dir+'</b> al.';
+      else msg='Burası <b>'+nm(k)+'</b>. İstenen yer <b>'+nm(t.k)+'</b>. Birler basamağından başlayıp say; kartı biraz <b>'+dir+'</b> al.';
+      setFb(fb,'no',msg);
+    }
+  }
+  S1.res1=function(){};
+  root.querySelector('#chk').onclick=check;
+  root.querySelector('#aL').onclick=function(){if(!S1.done&&S1.pos<11)setPos(S1.pos+1,true);};
+  root.querySelector('#aR').onclick=function(){if(!S1.done&&S1.pos>0)setPos(S1.pos-1,true);};
+  tb.el.addEventListener('click',function(e){
+    if(S1.done)return;var c=e.target.closest('.pt-col');if(!c)return;setPos(+c.dataset.k,true);check();
+  });
+  /* sürükleme */
+  var dragging=false;
+  card.addEventListener('pointerdown',function(e){
+    if(S1.done)return;dragging=true;card.classList.add('drag');try{card.setPointerCapture(e.pointerId);}catch(x){}
+  });
+  card.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var wr=tw.getBoundingClientRect(),w=card.offsetWidth;
+    var x=Math.min(Math.max(e.clientX-wr.left,w/2),wr.width-w/2);card.style.left=(x-w/2)+'px';
+    var k=tb.colAtX(e.clientX);if(k!==S1.pos){S1.pos=k;refresh();}tb.hov(k);
+  });
+  function end(e){
+    if(!dragging)return;dragging=false;card.classList.remove('drag');tb.hov(-1);
+    var k=tb.colAtX(e.clientX);S1.pos=k;refresh();place(k,true);check();
+  }
+  card.addEventListener('pointerup',end);
+  card.addEventListener('pointercancel',function(){dragging=false;card.classList.remove('drag');tb.hov(-1);place(S1.pos,true);});
+}
+
+/* =============== 2. RAKAMIN DEĞERİ =============== */
+var S2={};
+function optsFor(d,k){
+  var c=[V(d,k)],ex=[String(d)].concat([k-1,k+1,k-2,k+2,k-3,k+3].filter(function(e){return e>=0&&e<=11;}).map(function(e){return V(d,e);}));
+  ex.forEach(function(x){if(c.length<4&&c.indexOf(x)<0)c.push(x);});
+  return shuffle(c.map(function(v,i){return {v:v,ok:i===0};}));
+}
+function makeTasks2(){
+  return shuffle([7,8,9,10,11,12,9,10]).map(function(L){
+    var s=randNum(L),ks=[];
+    for(var k=1;k<L;k++)if(digAt(s,k)>0)ks.push(k);
+    if(!ks.length){s=s.charAt(0)+'5'+s.slice(2);ks=[L-2];}   /* güvenlik: en az bir uygun basamak */
+    var k2=ks[rnd(0,ks.length-1)];
+    return {s:s,k:k2,d:digAt(s,k2)};
+  });
+}
+function start2(){S2={tasks:makeTasks2(),i:0,res:[],done:false};render2();}
+function render2(){
+  var root=roots.deger;
+  if(S2.i>=8){summary(root,{title:'Rakamın değeri bitti',correct:S2.res.filter(Boolean).length,total:8,of:'8 görevden',restart:start2});return;}
+  var t=S2.tasks[S2.i];S2.done=false;t.o=optsFor(t.d,t.k);
+  root.innerHTML='<div class="card">'+head(S2.res,S2.i,8,'Görev')+'<h2>Kırmızı rakamın basamak değeri kaç?</h2><div class="tw" id="tw2"></div><div class="fm" id="cn2"></div>'+
+   '<div class="opts" id="o2">'+t.o.map(function(o,i){return '<button class="op" data-i="'+i+'"><i>'+'ABCD'[i]+'</i><span class="num">'+fmtS(o.v)+'</span></button>';}).join('')+'</div>'+
+   '<div class="fb" id="fb2" aria-live="polite"></div><div class="actions" id="act2"></div></div>';
+  var tb=Tbl();root.querySelector('#tw2').appendChild(tb.el);tb.num(t.s,t.k);S2.tb=tb;
+  root.querySelectorAll('.op').forEach(function(b){b.onclick=function(){pick2(+b.dataset.i);};});
+}
+async function pick2(i){
+  if(S2.done)return;S2.done=true;
+  var root=roots.deger,t=S2.tasks[S2.i],ok=t.o[i].ok,fb=root.querySelector('#fb2'),tb=S2.tb,tok=xtoken;
+  root.querySelectorAll('.op').forEach(function(b,k){b.disabled=true;if(t.o[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no');});
+  S2.res.push(ok);
+  var expl='<b>'+t.d+'</b> rakamı sağdan <b>'+(t.k+1)+'.</b> basamakta, yani <b>'+nm(t.k)+'</b>nda. '+t.d+' × '+fmtS(P(t.k))+' = <b>'+fmtS(V(t.d,t.k))+'</b>.';
+  if(ok){var p=award();setFb(fb,'ok','Doğru! +'+p+' puan. '+expl);}
+  else{
+    miss();setFb(fb,'warn','Birlikte sayalım: birler basamağından başlıyoruz...');
+    for(var j=0;j<=t.k;j++){
+      if(tok!==xtoken){break;}
+      var lb=tb.lb(j);lb.textContent=String(j+1);lb.className='pt-lb cn';tb.cols[j].classList.add('cnt');
+      await sleep(j===t.k?200:170);
+    }
+    var wrongTxt='Seçtiğin değer '+fmtS(t.o[i].v)+'. ';
+    setFb(fb,'no',wrongTxt+expl);
+  }
+  var last=S2.i===7;
+  root.querySelector('#act2').innerHTML='<button class="btn" id="nx2">'+(last?'Sonucu gör':'Sonraki görev')+'</button>';
+  root.querySelector('#nx2').onclick=function(){S2.i++;render2();window.scrollTo({top:0,behavior:'smooth'});};
+}
+
+/* =============== 3. ÇÖZÜMLE – BİRLEŞTİR =============== */
+var S3={};
+function makeTasks3(){
+  var Lc=shuffle([7,9,10]),Lb=shuffle([7,8,10]),t=[];
+  Lc.forEach(function(L){t.push({mode:'c',s:sparseNum(L,rnd(3,4))});});
+  var forms=shuffle(['sum','prod','sum']);
+  Lb.forEach(function(L,i){t.push({mode:'b',s:sparseNum(L,rnd(3,4)),form:forms[i]});});
+  return t;
+}
+function start3(){S3={tasks:makeTasks3(),i:0,res:[],fail:false,tid:0};render3();}
+function render3(){
+  var root=roots.coz;
+  if(S3.i>=6){summary(root,{title:'Çözümle – Birleştir bitti',correct:S3.res.filter(Boolean).length,total:6,of:'6 görevden',restart:start3});return;}
+  S3.tid++;S3.fail=false;
+  var t=S3.tasks[S3.i];
+  if(t.mode==='c')renderC(t);else renderB(t);
+}
+function nextBtn3(root,act){
+  var last=S3.i===5;
+  root.querySelector(act).innerHTML='<button class="btn" id="nx3">'+(last?'Sonucu gör':'Sonraki görev')+'</button>';
+  root.querySelector('#nx3').onclick=function(){S3.i++;render3();window.scrollTo({top:0,behavior:'smooth'});};
+}
+function finish3(ok3,fb,root,msg,act){
+  S3.res.push(ok3);
+  if(ok3){var p=award();setFb(fb,'ok','Doğru! +'+p+' puan. '+msg);}else{miss();setFb(fb,'ok','Tamamladın. '+msg);burst(6);}
+  nextBtn3(root,act);
+}
+/* (a) çözümle */
+function renderC(t){
+  var root=roots.coz,tk=S3.tid,items=[],todo=terms(t.s).length,s=t.s;
+  root.innerHTML='<div class="card">'+head(S3.res,S3.i,6,'Görev','<span class="sub c">Çözümle</span>')+'<h2>Sıfır olmayan her rakama dokun. Değer kartı toplama uçsun.</h2>'+
+   '<div class="tw" id="tw3"></div><p class="muted" id="left3" style="text-align:center;margin:6px 0 0"></p>'+
+   '<div class="sumrow" id="sr3"></div><div id="res3"></div><div class="fb" id="fb3" aria-live="polite"></div><div class="actions" id="act3"></div></div>';
+  var tb=Tbl();root.querySelector('#tw3').appendChild(tb.el);tb.num(s,-1);
+  for(var k=0;k<s.length;k++)tb.d(k).classList.add('tap');
+  var fb=root.querySelector('#fb3'),sr=root.querySelector('#sr3'),left=root.querySelector('#left3');
+  function renderSum(pend){
+    if(!items.length){sr.innerHTML='<span class="ph">Basamak değerleri burada toplanır.</span>';return;}
+    var sorted=items.slice().sort(function(a,b){return b.k-a.k;});
+    sr.innerHTML=sorted.map(function(x,i){return (i?'<span class="pl">+</span>':'')+'<span class="vchip'+(x.k===pend?' hid':'')+'" data-k="'+x.k+'"><span>'+fmtS(V(x.d,x.k))+'</span><small>'+x.d+' × '+fmtS(P(x.k))+'</small></span>';}).join('');
+  }
+  function upd(){left.innerHTML=todo>0?'Kalan: <b>'+todo+'</b> rakam':'';}
+  renderSum(-1);upd();
+  tb.el.addEventListener('click',function(e){
+    var c=e.target.closest('.pt-col');if(!c||todo<=0)return;var k=+c.dataset.k;if(k>=s.length)return;
+    var d=digAt(s,k),cell=tb.d(k);
+    if(d===0){
+      S3.fail=true;miss();c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+      setFb(fb,'warn','<b>0</b> rakamının basamak değeri <b>0</b>\'dır. Toplamaya bir şey katmaz; o yüzden dokunmana gerek yok. Sıfır olmayan rakamlara dokun.');return;
+    }
+    if(cell.classList.contains('done'))return;
+    cell.classList.add('done');clrFb(fb);
+    items.push({d:d,k:k});todo--;upd();renderSum(k);
+    var target=sr.querySelector('.vchip[data-k="'+k+'"]');
+    fly(cell,target,fmtS(V(d,k)),function(){
+      if(tk!==S3.tid)return;
+      target.classList.remove('hid');
+      if(todo===0)doneC();
+    });
+  });
+  function doneC(){
+    var t2=terms(s);
+    root.querySelector('#res3').innerHTML='<div class="eq"><h3>Sayının kendisi!</h3><div class="l num" style="white-space:normal">'+tSum(t2)+' = <b>'+fmtS(s)+'</b></div><div class="l2 num" style="white-space:normal">Çarpımla da yazabiliriz: '+tProd(t2)+'</div></div>';
+    burst(10);
+    var zs=s.length-t2.length;
+    finish3(!S3.fail,fb,root,'Basamak değerlerinin toplamı sayının kendisine eşit. '+zs+' tane 0 basamağının değeri 0 olduğu için toplamda görünmüyor.','#act3');
+    root.querySelectorAll('.tap').forEach(function(x){x.classList.remove('tap');});
+  }
+}
+/* (b) birleştir */
+function renderB(t){
+  var root=roots.coz,tk=S3.tid,s=t.s,L=s.length,tm=terms(s),sel=null,left=tm.length,phase='place',tb;
+  var cardTxt=function(x){return t.form==='sum'?fmtS(V(x.d,x.k)):x.d+' × '+fmtS(P(x.k));};
+  var expr=t.form==='sum'?tSum(tm):tProd(tm);
+  root.innerHTML='<div class="card">'+head(S3.res,S3.i,6,'Görev','<span class="sub c">Birleştir</span>')+'<h2>Kartları basamaklarına yerleştir.</h2><div class="expr" id="ex3">'+expr+'</div><p class="muted" style="margin:8px 0 0;text-align:center">Kartı sürükle ya da önce karta, sonra tabloya dokun.</p>'+
+   '<div class="tw" id="tw3"></div><div id="zone"></div><div class="fb" id="fb3" aria-live="polite"></div><div class="actions" id="act3"></div></div>';
+  tb=Tbl();root.querySelector('#tw3').appendChild(tb.el);
+  for(var k=0;k<12;k++)tb.set(k,'',k<L?'ds':'bl');
+  var zone=root.querySelector('#zone'),fb=root.querySelector('#fb3');
+  zone.innerHTML='<div class="tray" id="tray"></div>';
+  var tray=zone.querySelector('#tray');
+  function mark(){if(!tray.querySelector('.vcard'))tray.innerHTML='<span class="empty">Tüm kartlar yerleşti.</span>';}
+  function drop(k,node,x){
+    if(phase!=='place'||k<0)return;
+    if(k===x.k){
+      tb.set(k,String(x.d),'set');node.remove();left--;sel=null;clrFb(fb);mark();
+      if(left===0)toZero();
+    }else{
+      S3.fail=true;miss();var c=tb.cols[k];c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+      setFb(fb,'no','Orası <b>'+nm(k)+'</b>. <b>'+fmtS(V(x.d,x.k))+'</b> değerinde '+x.d+' rakamının sağında <b>'+x.k+'</b> sıfır var; yani rakam birler basamağından '+x.k+' basamak solda durur.');
+    }
+  }
+  shuffle(tm).forEach(function(x){
+    var c=el('div','vcard',cardTxt(x));c.setAttribute('role','button');c.tabIndex=0;tray.appendChild(c);
+    dragCard(c,{
+      disabled:function(){return phase!=='place'||tk!==S3.tid;},
+      onTap:function(){tray.querySelectorAll('.vcard').forEach(function(n){n.classList.remove('sel');});if(sel&&sel.node===c){sel=null;}else{sel={node:c,x:x};c.classList.add('sel');}},
+      onHover:function(px,py){tb.hov(px<0?-1:tb.colAtPoint(px,py));},
+      onDrop:function(px,py){drop(tb.colAtPoint(px,py),c,x);}
+    });
+  });
+  tb.el.addEventListener('click',function(e){
+    if(phase!=='place'||!sel)return;var cc=e.target.closest('.pt-col');if(!cc)return;drop(+cc.dataset.k,sel.node,sel.x);
+  });
+  function toZero(){
+    phase='zero';
+    var empties=[];for(var k=0;k<L;k++)if(digAt(s,k)===0)empties.push(k);
+    empties.forEach(function(k){tb.set(k,'?','qm');});
+    var opts=shuffle([{t:'0 yazarız',ok:true},{t:'Boş bırakırız',ok:false},{t:'1 yazarız',ok:false}]);
+    zone.innerHTML='<h2 style="margin-top:14px">Boş kalan basamaklara ne yazarız?</h2><div class="opts" id="zo">'+opts.map(function(o,i){return '<button class="op" data-i="'+i+'"><i>'+'ABC'[i]+'</i><span>'+o.t+'</span></button>';}).join('')+'</div>';
+    zone.querySelectorAll('.op').forEach(function(b){b.onclick=function(){
+      var o=opts[+b.dataset.i];
+      if(!o.ok){S3.fail=true;miss();b.classList.add('no');b.disabled=true;
+        setFb(fb,'no',b.textContent.indexOf('Boş')>=0?'Boş bırakırsak sayı kısalır ve rakamlar kayar. Örneğin <b>5 300 072</b> yerine <b>5 372</b> olur. Başka bir yol düşün.':'Bir basamakta hiç birlik yoksa oraya 1 yazamayız; o basamağın değeri yok, yani 0.');return;}
+      zone.querySelectorAll('.op').forEach(function(x){x.disabled=true;});b.classList.add('ok');
+      empties.forEach(function(k,j){setTimeout(function(){if(tk!==S3.tid)return;tb.set(k,'0','fill');},j*90);});
+      setFb(fb,'info','<b>0 yer tutucudur.</b> Boş basamağı doldurur, diğer rakamların yerini korur. Çözümlemede 0\'ın değeri 0 olduğu için yazılmaz; ama sayıyı yazarken 0 kalmalıdır.');
+      setTimeout(function(){if(tk===S3.tid)toWrite();},900+empties.length*90);
+    };});
+  }
+  function toWrite(){
+    phase='write';
+    var opts=writeOpts(s);
+    zone.innerHTML='<h2 style="margin-top:14px">Sayıyı rakamlarla nasıl yazarız?</h2><div class="opts" id="wo">'+opts.map(function(o,i){return '<button class="op" data-i="'+i+'"><i>'+'ABCD'[i]+'</i><span class="num">'+o.t+'</span></button>';}).join('')+'</div>';
+    zone.querySelectorAll('.op').forEach(function(b){b.onclick=function(){
+      var o=opts[+b.dataset.i];
+      if(!o.ok){S3.fail=true;miss();b.classList.add('no');b.disabled=true;setFb(fb,'no',TAGMSG[o.tag]);return;}
+      zone.querySelectorAll('.op').forEach(function(x){x.disabled=true;});b.classList.add('ok');
+      finish3(!S3.fail,fb,root,'Sayı: <b class="num">'+fmtS(s)+'</b>. Boş basamaklara 0 yazdık, çünkü 0 yer tutar.','#act3');
+    };});
+  }
+}
+
+/* =============== 4. SINAV ZAMANI =============== */
+var S4={};
+function markNum(s,k){var h='';for(var i=0;i<s.length;i++){var kk=s.length-1-i;h+=(kk===k?'<span class="m">'+s.charAt(i)+'</span>':s.charAt(i));if(kk%3===0&&kk>0)h+=NB;}return '<span class="qnum num">'+h+'</span>';}
+function plainNum(s){return '<span class="qnum num">'+fmtS(s)+'</span>';}
+function pickK(s,minK){var ks=[];for(var k=minK;k<s.length;k++)if(digAt(s,k)>0)ks.push(k);return ks[rnd(0,ks.length-1)];}
+function buildExam(){
+  var Q=[],s,k,d,L;
+  /* 1: basamak değeri */
+  L=rnd(7,10);s=randNum(L);k=pickK(s,1);d=digAt(s,k);
+  Q.push({q:'Kırmızı rakamın basamak değeri kaçtır?'+markNum(s,k),opts:optsFor(d,k).map(function(o){return {t:fmtS(o.v),ok:o.ok};}),why:d+' rakamı '+nm(k)+'nda: '+d+' × '+fmtS(P(k))+' = '+fmtS(V(d,k))+'.'});
+  /* 2: basamak adı */
+  L=rnd(8,12);s=randNum(L);k=pickK(s,1);
+  var nk=[k-1,k+1,k-2,k+2,k-3,k+3].filter(function(e){return e>=0&&e<=11;}).slice(0,3);
+  Q.push({q:'Kırmızı rakam hangi basamakta?'+markNum(s,k),opts:shuffle([{t:nm(k),ok:true}].concat(nk.map(function(e){return {t:nm(e),ok:false};}))),why:'Birler basamağından sola doğru sayarsak kırmızı rakam '+(k+1)+'. basamakta: '+nm(k)+'.'});
+  /* 3: çözümleme (toplam) */
+  L=rnd(6,9);s=sparseNum(L,rnd(3,4));var tm=terms(s),str=function(a){return a.map(function(x){return fmtS(V(x.d,x.k));}).join(' + ');};
+  var corr=str(tm),cand=[
+    str(tm.map(function(x){return {d:x.d,k:x.k+1};})),
+    tm.map(function(x,i){return i===0?String(x.d):fmtS(V(x.d,x.k));}).join(' + '),
+    str(tm.map(function(x,i){return i===tm.length-1?{d:x.d,k:x.k+1}:x;}))
+  ].filter(function(x,i,a){return x!==corr&&a.indexOf(x)===i;});
+  Q.push({q:'<span class="num">'+fmtS(s)+'</span> sayısının çözümlenmiş biçimi hangisidir?',opts:shuffle([{t:corr,ok:true}].concat(cand.slice(0,3).map(function(x){return {t:x,ok:false};}))),why:'Her sıfır olmayan rakamı basamak değeriyle yazıp topluyoruz: '+corr+' = '+fmtS(s)+'.'});
+  /* 4: toplam → sayı */
+  L=rnd(7,9);s=sparseNum(L,rnd(3,4));tm=terms(s);
+  Q.push({q:'Çözümlenmiş biçimi aşağıdaki gibi olan sayı hangisidir?<span class="qnum num" style="font-size:16px;white-space:normal">'+tSum(tm)+'</span>',opts:writeOpts(s).map(function(o){return {t:o.t,ok:o.ok};}),why:'Sayı '+fmtS(s)+'. Yazılmayan basamaklara 0 yazılır; 0 yer tutar.'});
+  /* 5: çarpım → sayı */
+  var s5;do{s5=sparseNum(rnd(7,9),rnd(3,4));}while(s5===s);tm=terms(s5);
+  Q.push({q:'Çözümlenmiş biçimi aşağıdaki gibi olan sayı hangisidir?<span class="qnum num" style="font-size:16px;white-space:normal">'+tProd(tm)+'</span>',opts:writeOpts(s5).map(function(o){return {t:o.t,ok:o.ok};}),why:'Her çarpımı hesaplayıp yerine yazarız. Sayı '+fmtS(s5)+'. Çarpımda görünmeyen basamaklar 0\'dır.'});
+  /* 6: sıfırın değeri */
+  L=rnd(7,9);do{s=randNum(L);var zk=[];for(var q=2;q<L-1;q++)if(digAt(s,q)===0)zk.push(q);}while(!zk.length);k=zk[rnd(0,zk.length-1)];
+  Q.push({q:'Kırmızı 0 rakamının basamak değeri kaçtır?'+markNum(s,k),opts:shuffle([{t:'0',ok:true},{t:fmtS(P(k)),ok:false},{t:fmtS(P(k-1)),ok:false},{t:fmtS(P(k+1)),ok:false}]),why:'0 × '+fmtS(P(k))+' = 0. Hangi basamakta olursa olsun 0 rakamının basamak değeri 0\'dır.'});
+  /* 7: bölük */
+  L=rnd(7,12);s=randNum(L);k=pickK(s,0);var gi=Math.floor(k/3);
+  Q.push({q:'Kırmızı rakam hangi bölükte?'+markNum(s,k),opts:shuffle(GROUPS.map(function(g,i){return {t:g+' bölüğü',ok:i===gi};})),why:'Bölükler sağdan üçer üçer ayrılır. Kırmızı rakam sağdan '+(k+1)+'. basamakta; bu da '+GROUPS[gi].toLowerCase()+' bölüğü.'});
+  /* 8: hangi sayıda basamak değeri */
+  d=rnd(2,9);var ks=shuffle(range(3,8)).slice(0,4),tk8=ks[0];
+  var nums=ks.map(function(kk,i){
+    var Ln=Math.max(kk+1,rnd(6,9));var a=[];
+    for(var p=Ln-1;p>=0;p--){if(p===kk)a.push(d);else{var x;do{x=rnd(p===Ln-1?1:0,9);}while(x===d);a.push(x);}}
+    return {t:fmtS(a.join('')),ok:i===0};});
+  Q.push({q:'Hangi sayıda <b>'+d+'</b> rakamının basamak değeri <b class="num">'+fmtS(V(d,tk8))+'</b>\'dir?',opts:shuffle(nums),why:fmtS(V(d,tk8))+' değerinin sağında '+tk8+' sıfır var; rakam '+nm(tk8)+'nda olmalı. Doğru şıkta '+d+' rakamı tam o basamakta.'});
+  return shuffle(Q);
+}
+function start4(){S4={qs:buildExam(),idx:0,results:[],done:false};render4();}
+function render4(){
+  var root=roots.sinav;
+  if(S4.idx>=8){summary(root,{title:'Sınav bitti',correct:S4.results.filter(Boolean).length,total:8,of:'8 sorudan',restart:start4});return;}
+  var q=S4.qs[S4.idx];S4.done=false;
+  root.innerHTML='<div class="card"><div class="row between"><span class="chip">Soru '+(S4.idx+1)+' / 8</span>'+dots(S4.results,S4.idx,8)+'</div><p class="qtext">'+q.q+'</p><div class="opts" id="opts4">'+
+   q.opts.map(function(o,i){return '<button class="op" data-i="'+i+'"><i>'+'ABCD'[i]+'</i><span>'+o.t+'</span></button>';}).join('')+'</div><div class="fb" id="fb4" aria-live="polite"></div><div class="actions" id="act4"></div></div>';
+  root.querySelectorAll('.op').forEach(function(b){b.onclick=function(){pick4(+b.dataset.i);};});
+}
+function pick4(i){
+  if(S4.done)return;S4.done=true;
+  var root=roots.sinav,q=S4.qs[S4.idx],ok=q.opts[i].ok,fb=root.querySelector('#fb4');
+  root.querySelectorAll('.op').forEach(function(b,k){b.disabled=true;if(q.opts[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no');});
+  S4.results.push(ok);
+  if(ok){var p=award();setFb(fb,'ok','Doğru! +'+p+' puan. '+q.why);}else{miss();setFb(fb,'no','Doğru cevap işaretlendi. '+q.why);}
+  var last=S4.idx===7;
+  root.querySelector('#act4').innerHTML='<button class="btn" id="nx4">'+(last?'Sonucu gör':'Sonraki soru')+'</button>';
+  root.querySelector('#nx4').onclick=function(){S4.idx++;render4();window.scrollTo({top:0,behavior:'smooth'});};
+}
+
+/* =============== KURAL =============== */
+var ov=document.getElementById('ov'),sheet=document.getElementById('sheet'),kb=document.getElementById('kbtn');
+function openSheet(){ov.classList.add('open');sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.getElementById('kclose').focus();}
+function closeSheet(){ov.classList.remove('open');sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');kb.focus();}
+kb.onclick=openSheet;ov.onclick=closeSheet;document.getElementById('kclose').onclick=closeSheet;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet();});
+
+start1();start2();start3();start4();
+})();
+</script>
+</body>
+</html>
