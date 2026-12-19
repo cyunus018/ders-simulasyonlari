@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paylaştırma Makinesi</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#2B55C9;--acc-soft:#E8EEFC;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--t2:#7A4FD0;--t3:#1E7F55;--t4:#C96A12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--ink2);margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap}
+.badge small{font-weight:600;font-size:11px;color:var(--ink2)}
+.badge.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.12)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#E9EDF6;border-radius:14px;padding:3px;margin:12px 0 14px}
+.seg button{border:0;background:transparent;padding:6px 2px;min-height:44px;border-radius:11px;font:600 12.5px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}
+.seg button.on{background:#fff;color:var(--acc);box-shadow:0 1px 3px rgba(27,42,74,.12)}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(27,42,74,.05),0 4px 14px rgba(27,42,74,.04);border:1px solid var(--line);margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.grid2{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--ink2);font-size:13px;line-height:1.45}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px 18px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:48px;cursor:pointer;width:100%;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn+.btn{margin-top:8px}
+.link{background:none;border:0;color:var(--acc);font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;padding:8px 2px;min-height:36px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;font:650 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);cursor:pointer;min-height:46px;transition:border-color .2s,background .2s}
+.chip:active{background:var(--acc-soft)}
+.chip.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.chip:disabled{opacity:.45;cursor:default}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts.col{grid-template-columns:1fr}
+.opts.five{grid-template-columns:repeat(5,1fr)}
+.opts.col .chip{text-align:left;padding:12px 14px}
+.fb{border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#E6F6EC;color:#14653A}
+.fb.bad{background:#FBEAEA;color:#9B2C2C}
+.fb.tip{background:#FFF6D6;color:#6B5200}
+.fb.in{background:var(--acc-soft);color:#1E3F9A}
+.inp{width:100%;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);background:#fff;outline:none;text-align:center}
+.inp:focus{border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.two label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:4px;text-align:center}
+.one{margin-bottom:10px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.bigop{font-size:28px;font-weight:800;letter-spacing:-.5px;text-align:center;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#D5DCEB}
+.dots i.cur{background:var(--acc)}
+.dots i.ok{background:var(--ok)}
+.dots i.no{background:var(--bad)}
+.infocard{background:var(--acc-soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#1E3F9A;margin-bottom:12px}
+.infocard b{color:var(--ink)}
+.infocard p{margin:0 0 6px}
+.infocard p:last-child{margin:0}
+.t1{color:var(--ink)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}
+.eqn{font-size:24px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0}
+.legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:4px}
+.legend span{background:#F1F4FA;border-radius:999px;padding:3px 9px}
+.svgbox{width:100%;max-width:520px;margin:2px auto 0;display:block}
+.pop{animation:pop .35s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+.grow{transform-box:fill-box;transform-origin:bottom;animation:grow .4s ease-out both;animation-delay:var(--d,0s)}
+@keyframes grow{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+.fadein{animation:fi .4s ease-out both;animation-delay:var(--d,0s)}
+@keyframes fi{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+/* uzun bölme */
+.ld{display:flex;justify-content:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:24px;font-weight:700;margin:6px 0 8px}
+.ldl{border-right:3px solid var(--ink);padding-right:8px}
+.ldr{padding-left:12px;min-width:70px}
+.lr{display:flex;height:34px;align-items:flex-start}
+.lr i{font-style:normal;display:inline-block;width:.62em;text-align:center;height:34px;line-height:31px;box-sizing:border-box}
+.lr i.ul{border-bottom:3px solid var(--ink)}
+.lr i.hi{color:var(--acc);background:var(--acc-soft);border-radius:4px}
+.lr i.rs{color:var(--t4)}
+.lr i.pl{color:var(--ink2)}
+.ldd{border-bottom:3px solid var(--ink);box-sizing:border-box;color:var(--t2);padding-left:2px}
+.ldq{color:var(--t3);padding-left:2px}
+.ldcap{text-align:center;font-size:12px;color:var(--ink2);margin-bottom:4px}
+/* sahne */
+.hole{display:inline-block;width:1.05em;height:1.05em;border:3px solid var(--acc);border-radius:7px;vertical-align:-.15em;background:var(--acc-soft)}
+.story{font-size:16px;line-height:1.5;margin:0 0 6px}
+.ask{font-size:17px;font-weight:750;margin:6px 0 10px}
+/* sıfır makinesi */
+.zrow{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.num{display:flex;align-items:center;padding:4px 6px;background:#F1F4FA;border-radius:12px}
+.tk{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;width:.62em;text-align:center;position:relative;border:0;background:none;padding:0;color:var(--ink);font-family:inherit;line-height:1.2}
+.tk.gap{margin-left:9px}
+.tk.z{cursor:pointer;color:var(--acc)}
+.tk.z.x{color:#9AA5BC;opacity:.55}
+.tk.z.x::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:3px;background:var(--bad);border-radius:2px;transform:rotate(-30deg)}
+.tk.z.pulse{animation:pop .3s}
+.op{font-size:30px;font-weight:800;color:var(--ink2);padding:0 4px}
+.simple{text-align:center;font-size:24px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums;color:var(--ok)}
+.simple.off{color:#9AA5BC}
+.cnt{display:flex;justify-content:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2);margin:4px 0 8px}
+.cnt span{background:#F1F4FA;border-radius:999px;padding:3px 10px}
+.sumcard{text-align:center}
+.sumcard .big{font-size:44px;font-weight:800;color:var(--acc);letter-spacing:-1px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf svg{position:absolute;left:50%;top:38%;width:22px;height:22px;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:tst 1.4s forwards;white-space:nowrap}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,-8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(min-width:700px){.seg button{font-size:15px}}
+@media(min-width:900px){.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}.ld{font-size:28px}}
+@media(max-width:360px){.tk{font-size:28px}.ld{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>Paylaştırma Makinesi</h1><div class="sub">Bölme, kalan ve kısa yoldan bölme</div></div>
+  <div class="badge" id="badge" aria-label="Puan"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="#F5B700"/></svg><b id="sc">0</b><small id="stk"></small></div>
+ </header>
+ <div class="seg" role="tablist" id="seg">
+  <button role="tab" data-tab="pa" class="on">Paylaştır</button>
+  <button role="tab" data-tab="ky">Kalanı yorumla</button>
+  <button role="tab" data-tab="sm">Sıfır makinesi</button>
+  <button role="tab" data-tab="kp">Kayıp sayı</button>
+ </div>
+ <main id="view"></main>
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const R=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const parseNum=s=>{const d=String(s==null?'':s).replace(/\D/g,'');return d===''?null:parseInt(d,10)};
+const val=id=>{const e=document.getElementById(id);return e?parseNum(e.value):null};
+
+/* ---------- puan ---------- */
+const S={score:0,streak:0};
+function updScore(){
+  $('#sc').textContent=S.score;
+  $('#stk').textContent=S.streak>0?('seri '+S.streak):'';
+  const b=$('#badge');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
+}
+function award(ok){
+  let gained=0,bonus=false;
+  if(ok){S.streak++;gained=10;if(S.streak%3===0){gained+=5;bonus=true}S.score+=gained}
+  else S.streak=0;
+  updScore();
+  if(ok){celebrate();toast(bonus?'+10 puan, +5 bonus!':'+10 puan')}
+  return {gained,bonus};
+}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1450)}
+function celebrate(){
+  const c=document.createElement('div');c.className='conf';
+  const cols=['#F5B700','#2B55C9','#1E9E5A','#F58A00'];
+  let h='';
+  for(let i=0;i<16;i++){
+    const a=Math.random()*Math.PI*2,r=80+Math.random()*130;
+    h+=`<svg viewBox="0 0 24 24" style="--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-30}px;--r:${R(-200,200)}deg"><path d="M12 2l3 6.5 7 .9-5.2 4.9 1.4 7L12 17.8 5.8 21.3l1.4-7L2 9.4l7-.9z" fill="${cols[i%4]}"/></svg>`;
+  }
+  c.innerHTML=h;document.body.appendChild(c);setTimeout(()=>c.remove(),1100);
+}
+function sumCard(ok,n,act){
+  const msg=ok===n?'Mükemmel! Hepsini doğru yaptın.':(ok>=n/2?'Güzel iş! İstersen yeniden oynayıp daha da iyisini yapabilirsin.':'Sorun değil, tekrar oynayınca daha iyi olacak.');
+  return `<div class="card sumcard"><div class="big">${ok}/${n}</div><div style="font-weight:700">${n} görevden ${ok} tanesi doğru</div><p class="muted">${msg}</p><button class="btn" data-a="${act}">Yeniden oyna</button></div>`;
+}
+function infoCard(open,key,text){
+  return `<div class="row between" style="margin-bottom:8px"><span></span><button class="link" data-a="info" data-k="${key}">${open?'Bilgiyi kapat':'Nasıl çalışır?'}</button></div>`+(open?`<div class="infocard">${text}</div>`:'');
+}
+function dotsHTML(list,i){return `<div class="dots">${list.map((t,k)=>`<i class="${t.done?(t.mistake?'no':'ok'):(k===i?'cur':'')}"></i>`).join('')}</div>`}
+const TERMS=(a,b,q,r)=>`<div class="eqn"><span class="t1">${fmt(a)}</span> = <span class="t2">${fmt(b)}</span> × <span class="t3">${fmt(q)}</span> + <span class="t4">${fmt(r)}</span></div><div class="legend"><span class="t1">bölünen</span><span class="t2">bölen</span><span class="t3">bölüm</span><span class="t4">kalan</span></div>`;
+const TERMLINE=`<p><b>Bölünen</b> paylaştırılan sayıdır, <b>bölen</b> kaç gruba böldüğümüzdür. Sonuç <b>bölüm</b>, artan kısım <b>kalan</b> olur.</p><p>Kalan her zaman bölenden küçüktür. Yoksa paylaştırmaya devam edebilirdik.</p><p>Kontrol: <b>bölünen = bölen × bölüm + kalan</b></p>`;
+const fb=(cls,t)=>t?`<div class="fb ${cls}">${t}</div>`:'';
+
+/* ---------- uzun bölme (Türk yazımı) ---------- */
+function ldSteps(a,b){
+  const ds=String(a).split('').map(Number),st=[];let cur=0,started=false;
+  for(let i=0;i<ds.length;i++){
+    cur=cur*10+ds[i];
+    if(!started&&cur<b)continue;
+    started=true;
+    const qd=Math.floor(cur/b);st.push({end:i,cur,qd,prod:qd*b,rem:cur-qd*b});cur=cur-qd*b;
+  }
+  return st;
+}
+function ldRow(W,s){
+  const len=s.txt.length,st=s.end-len+1;let h='<div class="lr">';
+  for(let c=0;c<W;c++){
+    let ch='\u00a0',cl='';
+    if(c>=st&&c<=s.end){ch=s.txt[c-st];if(s.hi&&c-st>=s.hi[0]&&c-st<=s.hi[1])cl+=' hi';if(s.cls)cl+=' '+s.cls}
+    else if(s.minus&&c===st-1)ch='−';
+    if(s.ul&&c>=st-1&&c<=s.end)cl+=' ul';
+    h+=`<i class="${cl.trim()}">${ch}</i>`;
+  }
+  return h+'</div>';
+}
+function ldView(W,rows,div,quo){
+  return `<div class="ld"><div class="ldl">${rows.map(r=>ldRow(W,r)).join('')}</div><div class="ldr"><div class="lr ldd">${div}</div><div class="lr ldq">${quo}</div></div></div>`;
+}
+/* adım adım: done = tamamlanan adım sayısı, pending = sıradaki adım görünsün mü */
+function ldSteppedHTML(a,b,done,pending){
+  const as=String(a),steps=ldSteps(a,b),W=as.length+1,rows=[];
+  rows.push({txt:as,end:as.length,hi:(pending&&done===0&&steps.length)?[0,steps[0].end]:null});
+  for(let s=0;s<done;s++){
+    const st=steps[s];
+    rows.push({txt:String(st.prod),end:st.end+1,minus:true,ul:true});
+    if(s<steps.length-1){const nx=steps[s+1];rows.push({txt:String(nx.cur),end:nx.end+1,cls:(s===done-1&&pending)?'hi':''})}
+    else rows.push({txt:String(st.rem),end:st.end+1,cls:'rs'});
+  }
+  const q=steps.slice(0,done).map(x=>x.qd).join('')+((pending&&done<steps.length)?'?':'');
+  return ldView(W,rows,b,q);
+}
+function ldFullHTML(a,b){return ldSteppedHTML(a,b,ldSteps(a,b).length,false)}
+
+/* =====================================================
+   1. PAYLAŞTIR
+===================================================== */
+function pGen(){
+  const mk=(a,b)=>({a,b,q:Math.floor(a/b),r:a%b,k:0,sIdx:0,pop:false,done:false,mistake:false,msg:null,flash:false,pts:null,v1:'',v2:''});
+  let b1=R(4,6),a1;do{a1=R(40,59)}while(a1%b1===0);
+  let b2=R(3,9),a2;do{a2=R(50,99)}while(a2%b2===0||Math.floor(a2/b2)<6);
+  let b3=R(3,9),a3;do{a3=R(150,899)}while(a3%b3===0||Math.floor(a3/b3)<20);
+  const b4=R(12,19),q4=R(15,45),r4=R(0,3)===0?0:R(1,b4-1),a4=b4*q4+r4;
+  const t=[mk(a1,b1),mk(a2,b2),mk(a3,b3),mk(a4,b4)];
+  t[0].kind='sweet';t[1].kind=t[2].kind=t[3].kind='long';
+  return t;
+}
+let P={tasks:pGen(),i:0,fin:false,info:false};
+const CANDY=['#F58A9B','#F5B700','#6FBAF0','#7CC96A'];
+function candySVG(t){
+  const {a,b,k}=t,rem=a-b*k,bw=344/b,n=Math.max(2,Math.floor((bw-6-12)/13));
+  let s=`<svg class="svgbox" viewBox="0 0 360 250" role="img" aria-label="${rem} şeker ortada, ${b} kutu">`;
+  s+=`<rect x="8" y="6" width="344" height="84" rx="14" fill="#FFF9E3" stroke="#F3E2A0"/>`;
+  for(let i=0;i<rem;i++){const cx=24+(i%15)*21.5,cy=24+Math.floor(i/15)*17;s+=`<circle cx="${cx}" cy="${cy}" r="7" fill="${CANDY[i%4]}" stroke="#fff" stroke-width="1.5"/>`}
+  if(rem===0)s+=`<text x="180" y="52" text-anchor="middle" font-size="13" fill="#5D6B85" font-weight="600">Ortada şeker kalmadı</text>`;
+  for(let i=0;i<b;i++){
+    const x=8+i*bw+3,w=bw-6;
+    s+=`<rect x="${x}" y="106" width="${w}" height="112" rx="10" fill="#E8EEFC" stroke="#2B55C9" stroke-width="2"/>`;
+    for(let j=0;j<k;j++){
+      const cx=x+10+(j%n)*13+(w-12-(n-1)*13)/2,cy=208-Math.floor(j/n)*13;
+      s+=`<circle class="${(t.pop&&j===k-1)?'pop':''}" cx="${cx}" cy="${cy}" r="5.5" fill="${CANDY[(j+i)%4]}" stroke="#fff" stroke-width="1"/>`;
+    }
+    s+=`<text x="${x+w/2}" y="240" text-anchor="middle" font-size="15" font-weight="800" fill="#1B2A4A">${k}</text>`;
+  }
+  return s+'</svg>';
+}
+function pLong(t){
+  if(t.kind==='sweet'){
+    const as=String(t.a),W=as.length+1,rows=[{txt:as,end:as.length}];
+    if(t.k>0){rows.push({txt:String(t.b*t.k),end:as.length,minus:true,ul:true});rows.push({txt:String(t.a-t.b*t.k),end:as.length,cls:'rs'})}
+    return ldView(W,rows,t.b,t.k>0?String(t.k):'');
+  }
+  const steps=ldSteps(t.a,t.b);
+  return ldSteppedHTML(t.a,t.b,t.sIdx,t.sIdx<steps.length);
+}
+function pRender(){
+  if(P.fin){const ok=P.tasks.filter(t=>!t.mistake).length;return sumCard(ok,4,'p:reset')}
+  const t=P.tasks[P.i],steps=t.kind==='long'?ldSteps(t.a,t.b):null;
+  const info=infoCard(P.info,'pa',`<p>Bölme, bir sayıyı eşit gruplara paylaştırmaktır.</p>${TERMLINE}<p>Soldaki şekerler ya da basamaklar bitince sonuç ortaya çıkar.</p>`);
+  let left,right='',title;
+  if(t.kind==='sweet'){
+    title=`Görev 1: ${t.a} şekeri ${t.b} kutuya paylaştır`;
+    left=`<div class="card"><h2>${title}</h2>${candySVG(t)}</div>`;
+    const stage=t.done?'done':(t.k>=t.q?'ask':'give');
+    let ctl='';
+    if(stage==='give'){
+      ctl=`<p class="muted" style="margin:0 0 10px">Ortadaki ${t.a-t.b*t.k} şekerden her kutuya birer tane ver. Kaç tur dağıtabileceğini düşün.</p><button class="btn" data-a="p:give">Her kutuya 1 tane daha</button><button class="link" data-a="p:fast" style="width:100%">Turları hızlı oynat</button>`;
+    }else if(stage==='ask'){
+      ctl=`<p class="muted" style="margin:0 0 10px">Ortada ${t.a-t.b*t.k} şeker var ve ${t.b} kutuya birer tane daha veremezsin. Dağıtım bitti. Şimdi sonucu yaz.</p><div class="two"><div><label for="in1">Bölüm</label><input id="in1" class="inp" inputmode="numeric" autocomplete="off" maxlength="4" value="${t.v1}"></div><div><label for="in2">Kalan</label><input id="in2" class="inp" inputmode="numeric" autocomplete="off" maxlength="4" value="${t.v2}"></div></div><button class="btn" data-a="p:submit" data-submit>Kontrol et</button>`;
+    }else{
+      ctl=`${TERMS(t.a,t.b,t.q,t.r)}<button class="btn" data-a="p:next" style="margin-top:8px">${P.i<3?'Sonraki görev':'Sonucu gör'}</button>`;
+    }
+    right=`<div><div class="card"><h2>Uzun bölme</h2><div class="ldcap">Her tur bölümü bir artırır.</div>${pLong(t)}</div><div class="card">${t.done?fb('ok',`Doğru! ${t.pts&&t.pts.gained?'+'+t.pts.gained+' puan. ':''}Kalan ${t.r}, bölenden küçük. Yani eşit paylaşım bitti.`).replace('class="fb ok"','class="fb ok" style="margin:0 0 10px"'):''}${ctl}${t.done?'':fb('bad',t.msg)}</div></div>`;
+  }else{
+    title=`Görev ${P.i+1}: ${fmt(t.a)} ÷ ${t.b}`;
+    const stage=t.done?'done':(t.sIdx>=steps.length?'ask':'digit');
+    let ctl='';
+    if(stage==='digit'){
+      const s=steps[t.sIdx];
+      ctl=`<p class="ask" style="margin-top:0">${fmt(s.cur)} sayısında ${t.b}, en çok kaç kez var?</p><div class="opts five">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<button class="chip" data-a="p:digit" data-d="${d}">${d}</button>`).join('')}</div>${fb('bad',t.msg)}${t.sIdx===0?`<div class="fb tip">Önce bölünenin ilk basamaklarına bak. ${steps[0].end===0?'İlk basamak bölenden büyük olduğu için tek basamakla başlarız.':'İlk basamak bölenden küçük olduğu için ilk iki basamakla başlarız.'}</div>`:''}`;
+    }else if(stage==='ask'){
+      ctl=`<p class="ask" style="margin-top:0">Bölüm ${fmt(t.q)} çıktı. Kalan kaç?</p><div class="eqn" style="font-size:20px"><span class="t1">${fmt(t.a)}</span> = <span class="t2">${t.b}</span> × <span class="t3">${fmt(t.q)}</span> + <span class="hole"></span></div><div class="one"><input id="in2" class="inp" inputmode="numeric" autocomplete="off" maxlength="4" value="${t.v2}" aria-label="Kalan"></div><button class="btn" data-a="p:submit" data-submit>Kontrol et</button>${fb('bad',t.msg)}`;
+    }else{
+      ctl=`${TERMS(t.a,t.b,t.q,t.r)}${t.r===0?'<div class="fb in">Kalan 0 olduğu için bu bölme tam bölmedir.</div>':''}<button class="btn" data-a="p:next" style="margin-top:8px">${P.i<3?'Sonraki görev':'Sonucu gör'}</button>`;
+    }
+    left=`<div class="card"><h2>${title}</h2><div class="ldcap">Bölünen solda, bölen sağ üstte, bölüm onun altında.</div>${pLong(t)}</div>`;
+    right=`<div class="card">${ctl}${t.done?fb('ok',`Doğru! ${t.pts&&t.pts.gained?'+'+t.pts.gained+' puan.':''}`):''}</div>`;
+  }
+  return `${info}${dotsHTML(P.tasks,P.i)}<div id="task" data-a="${t.a}" data-b="${t.b}" data-kind="${t.kind}" class="grid2${t.flash?' shake':''}">${left}${right}</div>`;
+}
+function pAfterWrong(t){t.mistake=true;t.flash=true}
+
+/* =====================================================
+   2. KALANI YORUMLA
+===================================================== */
+const KS_DEF=[
+ {id:'bus',ans:'q1',unit:'minibüs',g:()=>{const b=R(12,16),q=R(5,9);return {b,q,r:R(1,b-1)}},
+  story:(n,b)=>`Okul gezisine ${fmt(n)} yolcu gidecek. Her minibüs ${b} kişilik.`,ask:'En az kaç minibüs gerekir?',
+  why:(s)=>`${s.q} minibüs tam doluyor ama ${s.r} yolcu açıkta kalıyor. Onlar için bir minibüs daha lazım: ${s.q} + 1 = ${s.q+1}.`,
+  hint:'Yolcuların hepsi binecek. Açıkta kalan olursa onlar için de araç gerekir.',
+  scene:s=>({full:s.q,per:s.b,cap:s.b,last:s.r,loose:null,cname:'minibüs'}),res:s=>`${s.q+1} minibüs`},
+ {id:'pack',ans:'q',unit:'paket',g:()=>{const b=R(6,12),q=R(4,9);return {b,q,r:R(1,b-1)}},
+  story:(n,b)=>`${fmt(n)} kalemi paketlere koyuyorsun. Her pakete ${b} kalem sığıyor.`,ask:'Kaç paket tam dolar?',
+  why:(s)=>`${s.q} paketin her biri ${s.b} kalemle tam doluyor. Artan ${s.r} kalem yeni bir paketi doldurmaya yetmez.`,
+  hint:'Soru "tam dolan" paketleri soruyor. Yarım kalan paket sayılmaz.',
+  scene:s=>({full:s.q,per:s.b,cap:s.b,last:null,loose:s.r,cname:'paket'}),res:s=>`${s.q} paket`},
+ {id:'left',ans:'r',unit:'elma',g:()=>{const b=R(7,12),q=R(4,9);return {b,q,r:R(1,b-1)}},
+  story:(n,b)=>`${fmt(n)} elmayı sepetlere dolduruyorsun. Her sepete tam ${b} elma koyuyorsun.`,ask:'Kaç elma artar?',
+  why:(s)=>`${s.q} sepet doluyor. Sepetlere sığmayan ${s.r} elma artıyor. Artan kısım, bölmenin kalanıdır.`,
+  hint:'Soru, paylaştırdıktan sonra elde artan sayıyı soruyor.',
+  scene:s=>({full:s.q,per:s.b,cap:s.b,last:null,loose:s.r,cname:'sepet',hi:true}),res:s=>`${s.r} elma`},
+ {id:'toy',ans:'q',unit:'oyuncak',g:()=>{const b=R(15,45),q=R(3,9);return {b,q,r:R(1,b-1)}},
+  story:(n,b)=>`Cüzdanında ${fmt(n)} TL var. Bir oyuncak araba ${b} TL.`,ask:'Parası kaç oyuncak arabaya yeter?',
+  why:(s)=>`${s.q} oyuncak alınca ${s.r} TL kalıyor. Bu para bir oyuncağa daha yetmez, çünkü ${s.r} sayısı ${s.b} sayısından küçük.`,
+  hint:'Alabildiğin oyuncakların tamamı kadar. Yetmeyen para bir oyuncak daha aldırmaz.',
+  scene:s=>({full:s.q,per:s.b,cap:s.b,last:null,loose:s.r,cname:'oyuncak',unitl:' TL'}),res:s=>`${s.q} oyuncak`},
+ {id:'inst',ans:'q1',unit:'ay',g:()=>{const b=5*R(4,19),q=R(3,9);return {b,q,r:5*R(1,b/5-1)}},
+  story:(n,b)=>`Bir bisiklet için ${fmt(n)} TL borcun var. Ayda en fazla ${b} TL ödeyebiliyorsun.`,ask:'Borç en az kaç ayda biter?',
+  why:(s)=>`${s.q} ayda ${fmt(s.q*s.b)} TL ödenir ve ${s.r} TL borç kalır. Kalan borç için bir ay daha gerekir: ${s.q} + 1 = ${s.q+1}.`,
+  hint:'Borç tamamen bitene kadar ay sayılır. Kalan borç varsa bir ay daha ödenir.',
+  scene:s=>({full:s.q,per:s.b,cap:s.b,last:s.r,loose:null,cname:'ay',unitl:' TL'}),res:s=>`${s.q+1} ay`},
+ {id:'marb',ans:'r',unit:'bilye',g:()=>{const b=R(4,8),q=R(3,9);return {b,q,r:R(1,b-1)}},
+  story:(n,b)=>`${fmt(n)} bilyeyi ${b} arkadaşa eşit olarak dağıtıyorsun.`,ask:'Herkese eşit verilince kaç bilye artar?',
+  why:(s)=>`Herkes ${s.q} bilye alıyor. Dağıtılamayan ${s.r} bilye artıyor. Bu sayı arkadaş sayısından küçük, o yüzden kimseye bir tane daha verilemez.`,
+  hint:'Soru, eşit dağıtımdan sonra elde kalan bilyeyi soruyor.',
+  scene:s=>({full:s.b,per:s.q,cap:s.q,last:null,loose:s.r,cname:'arkadaş'}),res:s=>`${s.r} bilye`}
+];
+function kGen(){
+  return shuffle(KS_DEF).map(d=>{const g=d.g();return {d,b:g.b,q:g.q,r:g.r,n:g.b*g.q+g.r,stage:'calc',done:false,mistake:false,msg:null,flash:false,pts:null,help:false,v1:'',v2:''}});
+}
+let K={tasks:kGen(),i:0,fin:false,info:false};
+function sceneSVG(sp,anim){
+  const cols=sp.full+(sp.last?1:0)+(sp.loose?1:0),gap=6,W=340,cw=Math.min(40,(W-gap*(cols-1))/cols),tot=cols*cw+(cols-1)*gap,x0=(360-tot)/2,H=90;
+  let s=`<svg class="svgbox" viewBox="0 0 360 150" role="img" aria-label="${sp.cname} canlandırması">`,x=x0,idx=0;
+  const lab=(cx,t,c)=>`<text x="${cx}" y="128" text-anchor="middle" font-size="${cw<30?10.5:12}" font-weight="800" fill="${c||'#1B2A4A'}">${t}</text>`;
+  for(let i=0;i<sp.full;i++){
+    s+=`<rect x="${x}" y="20" width="${cw}" height="${H}" rx="7" fill="#fff" stroke="#2B55C9" stroke-width="2"/><rect class="grow" style="--d:${idx*.12}s" x="${x+2}" y="22" width="${cw-4}" height="${H-4}" rx="5" fill="#2B55C9" opacity=".85"/>${lab(x+cw/2,fmt(sp.per))}`;
+    x+=cw+gap;idx++;
+  }
+  if(sp.last){
+    const h=Math.max(8,(H-4)*sp.last/sp.cap);
+    s+=`<rect x="${x}" y="20" width="${cw}" height="${H}" rx="7" fill="#fff" stroke="#F5B700" stroke-width="2.5"/><rect class="grow" style="--d:${idx*.12}s" x="${x+2}" y="${20+H-2-h}" width="${cw-4}" height="${h}" rx="5" fill="#F5B700"/>${lab(x+cw/2,fmt(sp.last),'#9A6A00')}`;
+    x+=cw+gap;idx++;
+  }
+  if(sp.loose){
+    s+=`<rect class="grow" style="--d:${idx*.12}s" x="${x}" y="${20+H-30}" width="${cw}" height="30" rx="7" fill="#F5B700"/><text x="${x+cw/2}" y="${20+H-10}" text-anchor="middle" font-size="12" font-weight="800" fill="#4a3900">artan</text>${lab(x+cw/2,fmt(sp.loose),'#9A6A00')}`;
+  }
+  s+=`<text x="180" y="12" text-anchor="middle" font-size="12" fill="#5D6B85" font-weight="600">${sp.full} tam dolu ${sp.cname}${sp.last?', 1 tanesi yarım':''}${sp.loose?', artan ayrı':''}</text>`;
+  return s+'</svg>';
+}
+function kRender(){
+  if(K.fin){const ok=K.tasks.filter(t=>!t.mistake).length;return sumCard(ok,6,'k:reset')}
+  const t=K.tasks[K.i],d=t.d;
+  const info=infoCard(K.info,'ky',`<p>Aynı bölmeyi yapsan da soru değişince cevap değişir.</p><p><b>Bölüm</b>: tam dolan grup sayısı.</p><p><b>Bölüm + 1</b>: kalan varsa onlar için de bir grup gerekir.</p><p><b>Kalan</b>: paylaştırınca elde artan sayı. Kalan her zaman bölenden küçüktür.</p>`);
+  let body=`<p class="story">${d.story(t.n,t.b)}</p><p class="ask">${d.ask}</p>`;
+  if(t.stage==='calc'){
+    body+=`<div class="bigop">${fmt(t.n)} ÷ ${t.b}</div><div class="two"><div><label for="in1">Bölüm</label><input id="in1" class="inp" inputmode="numeric" autocomplete="off" maxlength="4" value="${t.v1}"></div><div><label for="in2">Kalan</label><input id="in2" class="inp" inputmode="numeric" autocomplete="off" maxlength="4" value="${t.v2}"></div></div><button class="btn" data-a="k:calc" data-submit>Bölmeyi kontrol et</button><button class="link" data-a="k:help" style="width:100%">${t.help?'Yardımı gizle':'Uzun bölmeyi göster'}</button>${t.help?ldFullHTML(t.n,t.b):''}${fb('bad',t.msg)}`;
+  }else if(t.stage==='choose'){
+    body+=`<div class="eqn" style="font-size:20px">${fmt(t.n)} ÷ ${t.b} = bölüm ${t.q}, kalan ${t.r}</div><p class="muted" style="text-align:center;margin:0 0 10px">Soru için hangisini kullanmalısın?</p><div class="opts"><button class="chip" data-a="k:pick" data-v="q">Bölüm</button><button class="chip" data-a="k:pick" data-v="q1">Bölüm + 1</button><button class="chip" data-a="k:pick" data-v="r">Kalan</button></div>${fb('bad',t.msg)}`;
+  }else{
+    body+=`<div class="eqn" style="font-size:20px">${fmt(t.n)} ÷ ${t.b} = bölüm ${t.q}, kalan ${t.r}</div>${sceneSVG(d.scene(t),true)}${fb('ok',`Cevap: <b>${d.res(t)}</b>. ${d.why(t)}${t.pts&&t.pts.gained?' (+'+t.pts.gained+' puan)':''}`)}<button class="btn" data-a="k:next" style="margin-top:10px">${K.i<5?'Sonraki senaryo':'Sonucu gör'}</button>`;
+  }
+  return `${info}${dotsHTML(K.tasks,K.i)}<div id="task" data-n="${t.n}" data-b="${t.b}" data-ans="${d.ans}" data-stage="${t.stage}" class="card${t.flash?' shake':''}" style="max-width:640px;margin-left:auto;margin-right:auto"><h2>Senaryo ${K.i+1}</h2>${body}</div>`;
+}
+
+/* =====================================================
+   3. SIFIR MAKİNESİ
+===================================================== */
+const SM_DATA=[[8000,40],[9000,300],[36000,600],[4500,150],[18000,3000],[2400,60]];
+const zc=n=>{let c=0;while(n>0&&n%10===0){c++;n=n/10}return c};
+function sGen(){return SM_DATA.map(([D,d],k)=>({D,d,sD:0,sd:0,trap:k===3,done:false,mistake:false,msg:null,flash:false,pts:null,v:'',tapMsg:null}))}
+let SM={tasks:sGen(),i:0,fin:false,info:false};
+function numTokens(n,s,which){
+  const str=String(n),L=str.length,z=zc(n);let h='<div class="num">';
+  for(let i=0;i<L;i++){
+    const isZ=i>=L-z,x=isZ&&i>=L-s,gap=i>0&&(L-i)%3===0?' gap':'';
+    if(isZ)h+=`<button class="tk z${x?' x':''}${gap}" data-a="s:tap" data-w="${which}" data-x="${x?1:0}" aria-label="sıfır">0</button>`;
+    else h+=`<span class="tk${gap}" data-a="s:nz">${str[i]}</span>`;
+  }
+  return h+'</div>';
+}
+function sRender(){
+  if(SM.fin){const ok=SM.tasks.filter(t=>!t.mistake).length;return sumCard(ok,6,'s:reset')}
+  const t=SM.tasks[SM.i];
+  const info=infoCard(SM.info,'sm',`<p>Bölünenden ve bölenden <b>aynı sayıda</b> sondaki sıfırı silersen bölümün değişmez.</p><p>Örneğin 600 ÷ 20 ile 60 ÷ 2 aynı sonucu verir. İşlemi küçültmek hesabı kolaylaştırır.</p><p>Sondaki sıfırlara dokun. Birinden kaç sıfır sildiysen diğerinden de o kadar silmelisin.</p>`);
+  const eq=t.sD===t.sd&&t.sD>0,maxZ=Math.min(zc(t.D),zc(t.d));
+  const dd=Math.round(t.D/Math.pow(10,t.sD)),ds=Math.round(t.d/Math.pow(10,t.sd));
+  let simp;
+  if(t.sD===0&&t.sd===0)simp=`<div class="simple off">Sıfırlara dokunarak başla</div>`;
+  else if(eq)simp=`<div class="simple fadein">${fmt(t.D/Math.pow(10,t.sD))} ÷ ${fmt(t.d/Math.pow(10,t.sd))}</div>`;
+  else simp=`<div class="simple off">${fmt(dd)} ÷ ${fmt(ds)}</div>`;
+  let msg='';
+  if(!t.done){
+    if(!eq&&(t.sD!==0||t.sd!==0))msg=fb('tip',`Bölünenden ${t.sD}, bölenden ${t.sd} sıfır sildin. Eşit sayıda silmelisin, yoksa sonuç değişir.`);
+    else if(eq&&t.sD<maxZ)msg=fb('in',`Doğru gidiyorsun. İkisinde de silebileceğin başka sıfır var, istersen devam et.`);
+    else if(eq)msg=fb('in','Daha fazla sıfır silemezsin. Şimdi sadeleşen işlemi yap.');
+    if(t.tapMsg)msg+=fb('tip',t.tapMsg);
+  }
+  let act='';
+  if(t.done){
+    const ex=t.trap?` Bölende yalnız ${zc(t.d)} sıfır vardı. Bu yüzden her ikisinden ${zc(t.d)} sıfır sildik.`:'';
+    act=fb('ok',`Doğru! ${fmt(t.D)} ÷ ${fmt(t.d)} = <b>${fmt(t.D/t.d)}</b>. Eşit sayıda sıfır silince sonuç değişmedi.${ex}${t.pts&&t.pts.gained?' (+'+t.pts.gained+' puan)':''}`)+`<button class="btn" data-a="s:next" style="margin-top:10px">${SM.i<5?'Sonraki görev':'Sonucu gör'}</button>`;
+  }else if(eq){
+    act=`<div class="one"><input id="in" class="inp" inputmode="numeric" autocomplete="off" maxlength="6" value="${t.v}" aria-label="Sonuç"></div><button class="btn" data-a="s:submit" data-submit>Sonucu kontrol et</button>${fb('bad',t.msg)}`;
+  }else act=fb('bad',t.msg);
+  return `${info}${dotsHTML(SM.tasks,SM.i)}<div id="task" data-d1="${t.D}" data-d2="${t.d}" class="card${t.flash?' shake':''}" style="max-width:640px;margin-left:auto;margin-right:auto"><h2>Görev ${SM.i+1}: sondaki sıfırları sil</h2><div class="zrow">${numTokens(t.D,t.sD,'D')}<span class="op">÷</span>${numTokens(t.d,t.sd,'d')}</div><div class="cnt"><span>bölünenden silinen: ${t.sD}</span><span>bölenden silinen: ${t.sd}</span></div>${simp}${msg}${act}</div>`;
+}
+
+/* =====================================================
+   4. KAYIP SAYI
+===================================================== */
+function kpGen(){
+  const out=[];
+  const mk=o=>Object.assign({stage:'op',done:false,mistake:false,msg:null,flash:false,pts:null,v:'',chosen:null},o);
+  let b=R(12,45),q=R(10,80);
+  out.push(mk({type:'A',b,q,r:0,ans:b*q}));
+  b=R(12,48);q=R(15,90);
+  out.push(mk({type:'B',b,q,r:0,D:b*q,ans:b}));
+  b=R(5,19);q=R(8,40);let r=R(1,b-1);
+  out.push(mk({type:'C',b,q,r,ans:b*q+r}));
+  b=R(8,29);q=R(6,30);r=R(1,b-1);
+  out.push(mk({type:'D',b,q,r,D:b*q+r,ans:b}));
+  b=R(21,48);q=R(40,99);
+  out.push(mk({type:'E',b,q,r:0,ans:b*q}));
+  out.forEach(x=>{
+    const b=x.b,q=x.q,r=x.r,D=x.D;let o;
+    if(x.type==='A'||x.type==='E')o=[[`Çarp: ${b} × ${q}`,1],[`Böl: ${q} ÷ ${b}`,0],[`Topla: ${b} + ${q}`,0],[`Çıkar: ${Math.max(b,q)} − ${Math.min(b,q)}`,0]];
+    else if(x.type==='B')o=[[`Böl: ${fmt(D)} ÷ ${q}`,1],[`Çarp: ${fmt(D)} × ${q}`,0],[`Çıkar: ${fmt(D)} − ${q}`,0],[`Topla: ${fmt(D)} + ${q}`,0]];
+    else if(x.type==='C')o=[[`Çarp, kalanı ekle: ${b} × ${q} + ${r}`,1],[`Yalnız çarp: ${b} × ${q}`,0],[`Çarp, kalanı çıkar: ${b} × ${q} − ${r}`,0],[`Çarp: ${q} × ${r} + ${b}`,0]];
+    else o=[[`Kalanı çıkar, sonra böl: (${fmt(D)} − ${r}) ÷ ${q}`,1],[`Doğrudan böl: ${fmt(D)} ÷ ${q}`,0],[`Kalanı ekle, sonra böl: (${fmt(D)} + ${r}) ÷ ${q}`,0],[`Çıkar: ${fmt(D)} − ${q}`,0]];
+    x.opts=shuffle(o.map(a=>({lbl:a[0],ok:!!a[1]})));
+  });
+  return out;
+}
+let KP={qs:kpGen(),i:0,fin:false,info:false};
+const hole='<span class="hole"></span>';
+function kpEq(x){
+  const t=x.type;
+  if(t==='A'||t==='E')return `${hole} ÷ ${x.b} = ${x.q}`;
+  if(t==='B')return `${fmt(x.D)} ÷ ${hole} = ${x.q}`;
+  if(t==='C')return `${hole} ÷ ${x.b} = ${x.q} kalan ${x.r}`;
+  return `${fmt(x.D)} ÷ ${hole} = ${x.q} kalan ${x.r}`;
+}
+function kpCheck(x){
+  const a=x.ans,t=x.type;
+  if(t==='A'||t==='E')return `${fmt(a)} ÷ ${x.b} = ${Math.floor(a/x.b)} (kalan ${a%x.b}). Bölünen = bölen × bölüm: ${x.b} × ${x.q} = ${fmt(x.b*x.q)}`;
+  if(t==='B')return `${fmt(x.D)} ÷ ${a} = ${Math.floor(x.D/a)} (kalan ${x.D%a}). Bölen = bölünen ÷ bölüm: ${fmt(x.D)} ÷ ${x.q} = ${a}`;
+  if(t==='C')return `${a} ÷ ${x.b} = ${Math.floor(a/x.b)}, kalan ${a%x.b}. Bölünen = bölen × bölüm + kalan: ${x.b} × ${x.q} + ${x.r} = ${x.b*x.q+x.r}`;
+  return `${fmt(x.D)} ÷ ${a} = ${Math.floor(x.D/a)}, kalan ${x.D%a}. Kalan ${x.r}, bölen ${a} ve ${x.r} < ${a} olduğu için doğru. Kontrol: ${a} × ${x.q} + ${x.r} = ${fmt(a*x.q+x.r)}`;
+}
+function kpHint(x){
+  if(x.type==='B'||x.type==='D')return 'Bölen verilmemiş. Bölen, bölünenden (kalan varsa önce kalan çıkarılır) bölümün kaç katı olduğuna bakarak bulunur.';
+  return 'Bölünen verilmemiş. Bölünen = bölen × bölüm (kalan varsa üstüne kalan eklenir).';
+}
+function kpRender(){
+  if(KP.fin){const ok=KP.qs.filter(t=>!t.mistake).length;return sumCard(ok,5,'p4:reset')}
+  const x=KP.qs[KP.i];
+  const info=infoCard(KP.info,'kp',`<p>Bölünen = bölen × bölüm + kalan</p><p>Bölen = bölünen ÷ bölüm (kalansız bölmede)</p><p>Önce hangi sayının eksik olduğuna bak. Sonra hangi işlemi yapacağını seç.</p>`);
+  let body=`<div class="bigop">${kpEq(x)}</div>`;
+  if(x.stage==='op'){
+    body+=`<p class="ask" style="text-align:center">Boşluğu bulmak için hangi işlemi yapmalıyım?</p><div class="opts col">${x.opts.map((o,k)=>`<button class="chip" data-a="p4:op" data-i="${k}">${o.lbl}</button>`).join('')}</div>${fb('bad',x.msg)}`;
+  }else if(x.stage==='val'){
+    body+=`<div class="fb in" style="margin:0 0 10px">Seçtiğin işlem: <b>${x.chosen.lbl}</b></div><p class="ask" style="text-align:center">Boşluğa hangi sayı gelir?</p><div class="one"><input id="in" class="inp" inputmode="numeric" autocomplete="off" maxlength="6" value="${x.v}" aria-label="Cevap"></div><button class="btn" data-a="p4:submit" data-submit>Kontrol et</button>${fb('bad',x.msg)}`;
+  }else{
+    body+=`<div class="fb ok fadein">Doğru: boşluğa <b>${fmt(x.ans)}</b> gelir.${x.pts&&x.pts.gained?' (+'+x.pts.gained+' puan)':''}</div><div class="fb in fadein" style="--d:.15s"><b>Kontrol:</b> ${kpCheck(x)}</div><button class="btn" data-a="p4:next" style="margin-top:10px">${KP.i<4?'Sonraki soru':'Sonucu gör'}</button>`;
+  }
+  return `${info}${dotsHTML(KP.qs,KP.i)}<div id="task" data-type="${x.type}" data-b="${x.b}" data-q="${x.q}" data-r="${x.r}" data-stage="${x.stage}" class="card${x.flash?' shake':''}" style="max-width:640px;margin-left:auto;margin-right:auto"><h2>Soru ${KP.i+1}: kayıp sayıyı bul</h2>${body}</div>`;
+}
+
+/* =====================================================
+   eylemler
+===================================================== */
+const ACT={
+ 'p:give':()=>{const t=P.tasks[P.i];if(t.a-t.b*t.k>=t.b){t.k++;t.pop=true}render()},
+ 'p:fast':()=>{const t=P.tasks[P.i];t.k=t.q;t.pop=false;render()},
+ 'p:digit':d=>{
+   const t=P.tasks[P.i],steps=ldSteps(t.a,t.b),s=steps[t.sIdx],g=+d.d;
+   if(g===s.qd){t.sIdx++;t.msg=null}
+   else{
+     pAfterWrong(t);
+     if(g*t.b>s.cur)t.msg=`${g} × ${t.b} = ${g*t.b} eder. Bu sayı ${s.cur} sayısından büyük, olmaz. Daha küçük bir rakam dene.`;
+     else t.msg=`${g} × ${t.b} = ${g*t.b} eder ve ${s.cur} − ${g*t.b} = ${s.cur-g*t.b} kalır. Bu kalan hâlâ bölenden küçük değil, daha büyük bir rakam dene.`;
+   }
+   render()},
+ 'p:submit':()=>{
+   const t=P.tasks[P.i],v2=val('in2');t.v2=v2===null?'':String(v2);
+   if(t.kind==='sweet'){
+     const v1=val('in1');t.v1=v1===null?'':String(v1);
+     if(v1===null||v2===null)return;
+     if(v1!==t.q){pAfterWrong(t);t.msg='Bir kutuda kaç şeker olduğuna bak. Kutulardaki sayı hepsinde aynı, bu sayı bölümdür.'}
+     else if(v2!==t.r){pAfterWrong(t);t.msg='Ortada kalan şekerleri say. Bu sayı kalandır.'}
+     else{t.done=true;t.msg=null;t.pts=award(!t.mistake)}
+   }else{
+     if(v2===null)return;
+     if(v2===t.r){t.done=true;t.msg=null;t.pts=award(!t.mistake)}
+     else{pAfterWrong(t);t.msg=v2>=t.b?'Kalan bölenden küçük olmalı. Bu sayı büyük, bir daha hesapla.':`Kalan = bölünen − bölen × bölüm. ${fmt(t.a)} − ${t.b} × ${fmt(t.q)} işlemini yap.`}
+   }
+   render()},
+ 'p:next':()=>{if(P.i<3)P.i++;else P.fin=true;render()},
+ 'p:reset':()=>{P={tasks:pGen(),i:0,fin:false,info:false};render()},
+ 'k:help':()=>{const t=K.tasks[K.i];t.help=!t.help;t.v1=String(val('in1')||'');t.v2=val('in2')===null?'':String(val('in2'));render()},
+ 'k:calc':()=>{
+   const t=K.tasks[K.i],v1=val('in1'),v2=val('in2');t.v1=v1===null?'':String(v1);t.v2=v2===null?'':String(v2);
+   if(v1===null||v2===null)return;
+   if(v1===t.q&&v2===t.r){t.stage='choose';t.msg=null}
+   else{
+     t.mistake=true;t.flash=true;
+     if(v2>=t.b)t.msg='Kalan bölenden küçük olmalı. Yazdığın kalan çok büyük; bölüm daha büyük olabilir.';
+     else t.msg=`Kontrol et: bölen × bölüm + kalan = bölünen olmalı. Sen ${t.b} × ${v1} + ${v2} = ${fmt(t.b*v1+v2)} buldun.`;
+   }
+   render()},
+ 'k:pick':d=>{
+   const t=K.tasks[K.i];
+   if(d.v===t.d.ans){t.stage='done';t.done=true;t.msg=null;t.pts=award(!t.mistake)}
+   else{t.mistake=true;t.flash=true;t.msg='Bir daha düşün. '+t.d.hint}
+   render()},
+ 'k:next':()=>{if(K.i<5)K.i++;else K.fin=true;render()},
+ 'k:reset':()=>{K={tasks:kGen(),i:0,fin:false,info:false};render()},
+ 's:tap':d=>{
+   const t=SM.tasks[SM.i];if(t.done)return;t.tapMsg=null;
+   const w=d.w,n=w==='D'?t.D:t.d,key=w==='D'?'sD':'sd',z=zc(n);
+   const isX=d.x==='1';
+   t[key]=isX?Math.max(0,t[key]-1):Math.min(z,t[key]+1);
+   t.msg=null;render()},
+ 's:nz':()=>{const t=SM.tasks[SM.i];if(t.done)return;t.tapMsg='Yalnızca sondaki sıfırları silebilirsin.';render()},
+ 's:submit':()=>{
+   const t=SM.tasks[SM.i],v=val('in');t.v=v===null?'':String(v);if(v===null)return;
+   if(v===t.D/t.d){t.done=true;t.msg=null;t.pts=award(!t.mistake)}
+   else{t.mistake=true;t.flash=true;t.msg=`Tam değil. ${fmt(t.D/Math.pow(10,t.sD))} ÷ ${fmt(t.d/Math.pow(10,t.sd))} işlemini yap.`}
+   render()},
+ 's:next':()=>{if(SM.i<5)SM.i++;else SM.fin=true;render()},
+ 's:reset':()=>{SM={tasks:sGen(),i:0,fin:false,info:false};render()},
+ 'p4:op':d=>{
+   const x=KP.qs[KP.i],o=x.opts[+d.i];
+   if(o.ok){x.chosen=o;x.stage='val';x.msg=null}
+   else{x.mistake=true;x.flash=true;x.msg='Bu işlem boşluğu bulmaz. '+kpHint(x)}
+   render()},
+ 'p4:submit':()=>{
+   const x=KP.qs[KP.i],v=val('in');x.v=v===null?'':String(v);if(v===null)return;
+   if(v===x.ans){x.stage='done';x.done=true;x.msg=null;x.pts=award(!x.mistake)}
+   else{x.mistake=true;x.flash=true;x.msg='Tam değil. Seçtiğin işlemi dikkatle yap, sonra sayıyı boşluğa koyup bölmeyi kontrol et.'}
+   render()},
+ 'p4:next':()=>{if(KP.i<4)KP.i++;else KP.fin=true;render()},
+ 'p4:reset':()=>{KP={qs:kpGen(),i:0,fin:false,info:false};render()},
+ 'info':d=>{const o={pa:P,ky:K,sm:SM,kp:KP}[d.k];o.info=!o.info;render()}
+};
+let cur='pa';
+const RND={pa:pRender,ky:kRender,sm:sRender,kp:kpRender};
+function render(){
+  const v=$('#view');v.innerHTML=RND[cur]();
+  document.querySelectorAll('#seg button').forEach(b=>{const on=b.dataset.tab===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  // nazikçe son kayan girdiyi odakla (yalnız fare olan cihazlarda)
+  if(window.matchMedia&&matchMedia('(hover:hover)').matches){
+    const f=$('#in1')||$('#in');if(f&&!f.value)f.focus({preventScroll:true});else{const g=$('#in2');if(g&&!g.value)g.focus({preventScroll:true})}
+  }
+}
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){cur=tb.dataset.tab;render();return}
+  const t=e.target.closest('[data-a]');
+  if(!t||t.disabled)return;
+  const fn=ACT[t.dataset.a];if(fn&&typeof fn==='function')fn(t.dataset);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target&&/^in\d?$/.test(e.target.id||'')){const b=$('[data-submit]');if(b)b.click()}
+});
+render();
+})();
+</script>
+</body>
+</html>

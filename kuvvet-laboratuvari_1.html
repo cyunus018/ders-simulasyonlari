@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kuvvet Laboratuvarı</title>
+<style>
+:root{--bg:#F6F8FC;--card:#fff;--ink:#1B2A4A;--ink2:#5D6B85;--line:#E3E8F2;--acc:#1E7F55;--accbg:#E7F4EC;--ok:#1E9E5A;--bad:#D64545;--warn:#F5B700;--space:#0C1430}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow-x:hidden;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 14px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:13px;margin-top:2px}
+.badge{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(27,42,74,.06);white-space:nowrap;transition:transform .25s}
+.badge.pop{transform:scale(1.12)}
+.badge small{font-weight:600;color:var(--acc);font-size:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#E7ECF5;border-radius:15px;padding:4px;margin:14px 0}
+.seg button{border:0;background:transparent;border-radius:12px;padding:9px 3px;font:inherit;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink2);cursor:pointer;min-height:44px;transition:background .25s,color .25s,box-shadow .25s}
+.seg button[aria-selected=true]{background:#fff;color:var(--acc);box-shadow:0 1px 4px rgba(27,42,74,.14)}
+.panel[hidden]{display:none}
+.panel{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cols{display:grid;gap:12px;align-items:start}
+@media(min-width:860px){.cols{grid-template-columns:1.05fr 1fr}.seg button{font-size:14px}}
+.stack{display:grid;gap:12px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 4px rgba(27,42,74,.05)}
+.card h2{font-size:16px;margin:0 0 4px}
+.muted{color:var(--ink2);font-size:13.5px;margin:0}
+.dark{background:radial-gradient(120% 100% at 50% 0%,#17224A 0%,var(--space) 70%);border-radius:18px;overflow:hidden;position:relative}
+.dark svg{display:block;width:100%;height:auto}
+.btn{border:0;border-radius:13px;padding:11px 16px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;background:#EEF2F8;color:var(--ink);min-height:44px;transition:transform .15s,background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.sb{justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--acc);height:34px;margin:0}
+.lbl{font-weight:700;font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.infobox{margin-top:8px;background:var(--accbg);border-radius:14px;padding:12px 14px;font-size:14px;animation:fade .25s ease}
+.infobox[hidden]{display:none}
+.infobox b{color:var(--acc)}
+.safety{border:1.5px solid var(--warn);background:#FFF9E0}
+.safety h2{display:flex;align-items:center;gap:8px}
+.safety svg{flex:none}
+/* notebook */
+.nb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.slot{background:#FBF6E9;border:1.5px dashed #D9CBA6;border-radius:12px;padding:6px;text-align:center;font-size:12px;color:#8A7648;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slot.full{border-style:solid;border-color:#C9B98C}
+.slot svg{width:100%;max-width:92px;height:auto}
+.slot span{font-weight:700;color:#6B5A2E;font-size:12px}
+.msg{font-size:13px;color:var(--ink2);min-height:18px;margin:4px 0 0}
+/* tasks */
+.th{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pill{background:var(--accbg);color:var(--acc);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+.dots i.d{background:var(--acc)}
+.dots i.c{background:#fff;border:2px solid var(--acc)}
+.q{font-size:16.5px;margin:2px 0 10px;line-height:1.35}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:46px;transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:#E8F7EE}
+.opt.bad{border-color:var(--bad);background:#FDEBEB}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.bad){opacity:.6}
+.gate{background:#FFF9E0;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px}
+.gate[hidden]{display:none}
+.fb{font-size:14px;margin-top:10px}
+.fb .good{color:var(--ok);font-weight:700}
+.fb .nope{color:var(--bad);font-weight:700}
+.fb p{margin:4px 0 0;color:var(--ink)}
+.nxt{margin-top:10px;width:100%}
+.chk{width:100%}
+.sum{text-align:center;padding:6px 0}
+.sum .big{font-size:20px;font-weight:800;margin:6px 0}
+.stars{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stars svg{width:38px;height:38px}
+.hunt{border:1.5px solid #C9D8F6;background:#F3F7FF}
+.hunt h2{color:#2B55C9}
+.hunt .claim{font-weight:700;margin:6px 0 10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* sun */
+.glow{transform-origin:150px 150px;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.97);opacity:.9}50%{transform:scale(1.04);opacity:1}}
+.rays line{stroke-dasharray:6 8;animation:march 2.4s linear infinite}
+@keyframes march{to{stroke-dashoffset:-28}}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;width:14px;height:14px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.dyns{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dyns svg,.scene svg{display:block;width:100%;height:auto}
+.scene{border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.tray{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.obj{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 10px 6px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.obj:hover{border-color:var(--acc)}
+.obj[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.obj svg{width:30px;height:30px;flex:none}
+.warn{background:#FFF9E0;border:1.5px solid var(--warn);border-radius:14px;padding:10px 12px;font-size:14px;animation:fade .25s ease}
+.warn[hidden]{display:none}
+.read{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pc{border-radius:16px;padding:12px;text-align:center;border:1.5px solid var(--line);background:#fff}
+.pc.k{background:#F3F7FF;border-color:#C9D8F6}.pc.a{background:var(--accbg);border-color:#BFE0CE}
+.pc small{display:block;color:var(--ink2);font-size:12.5px;font-weight:600}
+.pc b{display:block;font-size:22px;margin:2px 0}
+.pc[hidden]{display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+.tbl th{background:#F1F4FA;font-weight:700;font-size:12px}
+.tbl input,.sel{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font:inherit;font-size:15px;text-align:center;background:#fff;color:var(--ink);min-height:40px}
+.tbl input:focus,.sel:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.mrow{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin:6px 0;font-size:14px}
+.cmp{display:flex;gap:18px;justify-content:center;align-items:flex-end;height:110px;margin:8px 0}
+.cmp div{width:70px;text-align:center;font-size:12px;font-weight:600}
+.cmp i{display:block;border-radius:8px 8px 0 0;background:#BFE0CE;margin-bottom:4px;transition:height .4s}
+.cmp i.me{background:var(--acc)}
+.tabs2{display:flex;gap:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Kuvvet Laboratuvarı</h1><div class="sub">5. Sınıf Fen Bilimleri · Kuvveti Tanıyalım</div></div>
+    <div class="badge" id="badge" title="Puanın"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#F5B700" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span id="scoreTxt">0</span><small id="streakTxt"></small></div>
+  </div>
+  <div class="seg" role="tablist" aria-label="Bölümler">
+    <button role="tab" data-t="p1" aria-selected="true">Dinamometre</button>
+    <button role="tab" data-t="p2" aria-selected="false">Terazi mi, dinamometre mi?</button>
+    <button role="tab" data-t="p3" aria-selected="false">Dünya ve Ay'da tartı</button>
+    <button role="tab" data-t="p4" aria-selected="false">Kuvvet görevi</button>
+  </div>
+
+  <section class="panel" id="p1">
+    <div class="cols">
+      <div class="stack">
+        <div class="dyns"><svg id="dynSvg" viewBox="0 0 360 400" role="img" aria-label="İnce yaylı ve kalın yaylı iki dinamometre"></svg></div>
+        <div class="card">
+          <h2>Nesne as</h2>
+          <p class="muted">Önce hangi dinamometreyi kullanacağını seç, sonra nesneye dokun. Her dinamometreye en çok 3 nesne asılır.</p>
+          <div class="chips" style="margin:10px 0" id="dynPick">
+            <button class="chip" data-d="0" aria-pressed="true">İnce yaylı</button>
+            <button class="chip" data-d="1" aria-pressed="false">Kalın yaylı</button>
+          </div>
+          <div class="tray" id="tray1"></div>
+          <div class="row"><button class="btn" id="emptyDyn">Seçili dinamometreyi boşalt</button><button class="btn" id="showRead">Değeri göster</button></div>
+          <div class="read"><span class="muted" id="readTxt"></span></div>
+          <div class="warn" id="warn1" hidden></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card" id="task1"></div>
+        <div class="card">
+          <h2>Merak ettiklerin</h2>
+          <div class="chips" style="margin-top:6px" id="chips1"></div>
+          <div class="infobox" id="info1" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p2" hidden>
+    <div class="cols">
+      <div class="stack">
+        <div class="scene"><svg id="balSvg" viewBox="0 0 360 250" role="img" aria-label="Eşit kollu terazi"></svg></div>
+        <div class="card">
+          <h2>1. adım: Kütleyi ölç</h2>
+          <p class="muted">Bir nesne seç. Sağ kefeye gram ağırlıklar ekleyerek teraziyi dengele.</p>
+          <div class="tray" id="tray2"></div>
+          <div class="row" id="wts"></div>
+          <p class="msg" id="balMsg"></p>
+        </div>
+        <div class="card">
+          <h2>2. adım: Ağırlığı ölç</h2>
+          <button class="btn primary" id="weighBtn" disabled style="width:100%">Aynı nesneyi dinamometreyle tart</button>
+          <div class="scene" id="miniWrap" hidden style="margin-top:10px;background:#fff"><svg id="miniSvg" viewBox="0 0 180 400" style="max-height:340px"></svg></div>
+          <div class="pair"><div class="pc k" id="pcK" hidden><small>Kütle (eşit kollu terazi)</small><b id="vK"></b><small id="vK2"></small></div><div class="pc a" id="pcA" hidden><small>Ağırlık (dinamometre)</small><b id="vA"></b><small>birimi Newton</small></div></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card" id="task2"></div>
+        <div class="card">
+          <h2>Merak ettiklerin</h2>
+          <div class="chips" style="margin-top:6px" id="chips2"></div>
+          <div class="infobox" id="info2" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p3" hidden>
+    <div class="cols">
+      <div class="stack">
+        <div class="scene"><svg id="worldSvg" viewBox="0 0 360 260" role="img" aria-label="Kutu ve yer çekimi kuvveti oku"></svg></div>
+        <div class="card">
+          <div class="row sb"><div class="chips" id="worldPick"><button class="chip" data-w="e" aria-pressed="true">Dünya'da</button><button class="chip" data-w="m" aria-pressed="false">Ay'da</button></div></div>
+          <p class="muted" style="margin:10px 0 6px">Kutunun Dünya'daki kütlesi:</p>
+          <div class="chips" id="massPick"></div>
+          <div class="pair"><div class="pc k"><small>Eşit kollu terazi: kütle</small><b id="wK"></b></div><div class="pc a"><small>Dinamometre: ağırlık</small><b id="wA"></b></div></div>
+          <p class="msg" id="wMsg"></p>
+        </div>
+        <div class="card">
+          <h2>Dünya'nın farklı yerleri</h2>
+          <p class="muted">Aynı cismi farklı yerlere götürelim. Burada sayı yok; sadece karşılaştırıyoruz.</p>
+          <div class="chips" style="margin:10px 0" id="locPick">
+            <button class="chip" data-l="p" aria-pressed="true">Kutup</button>
+            <button class="chip" data-l="q" aria-pressed="false">Ekvator (deniz seviyesi)</button>
+            <button class="chip" data-l="d" aria-pressed="false">Yüksek dağın tepesi</button>
+          </div>
+          <div class="cmp" id="cmp"></div>
+          <div class="infobox" id="locBox"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card" id="task3"></div>
+        <div class="card">
+          <h2>Merak ettiklerin</h2>
+          <div class="chips" style="margin-top:6px" id="chips3"></div>
+          <div class="infobox" id="info3" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p4" hidden>
+    <div class="cols">
+      <div class="stack">
+        <div class="card"><h2>Kuvvet görevi</h2><p class="muted">8 soruluk karışık mini test. Hazırsan başla!</p></div>
+        <div class="card" id="task4"></div>
+      </div>
+      <div class="stack">
+        <div class="card hunt">
+          <h2>Yanılgı avcısı</h2>
+          <p class="muted">Bu cümle doğru mu, yanlış mı?</p>
+          <p class="claim">"Kütle ve ağırlık aynı şeydir."</p>
+          <div class="row"><button class="btn" data-h="d">Doğru</button><button class="btn" data-h="y">Yanlış</button></div>
+          <div class="infobox" id="huntBox" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="confetti"></div>
+<script>
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SUF=['ı','i','si','ü','ü','i','sı','si','i','u','u'];
+/* ---------- Puan ve kutlama ---------- */
+let score=0,streak=0;
+function updateBadge(){$('#scoreTxt').textContent=score;$('#streakTxt').textContent=streak>0?`seri ${streak}`:'';const b=$('#badge');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),260)}
+function award(ok){
+  if(!ok){streak=0;updateBadge();return {p:0,bonus:false}}
+  streak++;let p=10,bonus=false;if(streak%3===0){p+=5;bonus=true}
+  score+=p;updateBadge();celebrate();return {p,bonus};
+}
+function celebrate(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const L=$('#confetti'),cols=['#F5B700','#1E7F55','#2B55C9','#D64545','#F08A24'];
+  for(let i=0;i<20;i++){const e=document.createElement('i');e.style.left='50%';e.style.top='40%';e.style.background=cols[i%cols.length];L.appendChild(e);
+    const a=Math.random()*Math.PI*2,d=80+Math.random()*160;
+    const an=e.animate([{transform:'translate(0,0) scale(.4) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) scale(1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+60}px) scale(.8) rotate(540deg)`,opacity:0}],{duration:1000,easing:'ease-out'});
+    an.onfinish=()=>e.remove();}
+}
+
+/* ---------- Görev yürütücüsü ---------- */
+function createRunner(root,getTasks,opts){
+  opts=opts||{};let tasks=getTasks(),i=0,right=0,wrong=false,opt=[],answered=false;
+  function render(){
+    if(i>=tasks.length){summary();return}
+    const t=tasks[i];wrong=false;answered=false;
+    let h=`<div class="th"><span class="pill">${opts.label||'Görev'} ${i+1}/${tasks.length}</span><span class="dots">`+tasks.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')+`</span></div><h3 class="q">${t.q}</h3><p class="gate" hidden></p>`;
+    if(t.type==='mc'){opt=shuffle(t.opts.map((o,k)=>({o,ok:k===0})));h+=`<div class="opts">`+opt.map((o,k)=>`<button class="opt" data-k="${k}">${o.o}</button>`).join('')+`</div>`}
+    else h+=(t.html||"")+`<button class="btn primary chk">Kontrol et</button>`;
+    h+=`<div class="fb" role="status"></div><button class="btn primary nxt" hidden>${i===tasks.length-1?'Özeti gör':'Sonraki görev'}</button>`;
+    root.innerHTML=h;if(t.mount)t.mount(root);
+    $$('.opt',root).forEach(b=>b.onclick=()=>answerMC(+b.dataset.k));
+    const c=$('.chk',root);if(c)c.onclick=answerAction;
+    $('.nxt',root).onclick=()=>{i++;render()};
+    refresh();
+  }
+  function msg(r){return r.bonus?`+${r.p} puan (üst üste 3 doğru: +5 bonus!)`:`+${r.p} puan`}
+  function answerMC(k){
+    if(answered)return;const t=tasks[i];if(t.gate&&!t.gate())return;answered=true;
+    const ok=opt[k].ok;$$('.opt',root).forEach((b,j)=>{b.disabled=true;if(opt[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+    const r=award(ok);if(ok)right++;
+    $('.fb',root).innerHTML=ok?`<span class="good">Doğru! ${msg(r)}</span><p>${t.exp}</p>`:`<span class="nope">Olmadı, sorun değil.</span><p>${t.exp}</p>`;
+    $('.nxt',root).hidden=false;
+  }
+  function answerAction(){
+    const t=tasks[i];if(answered)return;const fb=$('.fb',root);
+    if(t.check()){answered=true;$('.chk',root).disabled=true;
+      if(!wrong){const r=award(true);right++;fb.innerHTML=`<span class="good">Harika! ${msg(r)}</span><p>${t.exp}</p>`}
+      else fb.innerHTML=`<span class="good">Oldu!</span><p>${t.exp} (İlk denemede olmadığı için bu görevden puan yok.)</p>`;
+      $('.nxt',root).hidden=false;
+    }else{
+      if(!wrong){wrong=true;award(false)}
+      fb.innerHTML=`<span class="nope">Henüz değil.</span><p>${t.hint}</p>`;
+    }
+  }
+  function refresh(){
+    if(i>=tasks.length)return;const t=tasks[i];const g=$('.gate',root);if(!g)return;
+    const ok=!t.gate||t.gate();
+    if(t.type==='mc'&&!answered){$$('.opt',root).forEach(b=>b.disabled=!ok)}
+    g.hidden=ok||answered;g.textContent=t.gateHint||'';
+  }
+  function summary(){
+    const n=tasks.length;let st='';
+    if(opts.stars){const s=right===n?3:right>=n-2?2:1;st=`<div class="stars">`+[1,2,3].map(k=>`<svg viewBox="0 0 24 24"><path fill="${k<=s?'#F5B700':'#E3E8F2'}" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>`).join('')+`</div>`;if(s===3)celebrate()}
+    const word=right===n?'Mükemmel!':right>=n/2?'Çok iyi gidiyorsun!':'Bir daha dene, olur!';
+    root.innerHTML=`<div class="sum">${st}<div class="big">${n} görevden ${right}'${SUF[right]} doğru</div><p class="muted">${word} Toplam puanın: <b>${score}</b></p><button class="btn primary" style="margin-top:12px">Yeniden dene</button></div>`;
+    $('button',root).onclick=()=>{tasks=getTasks();i=0;right=0;render()};
+  }
+  render();return {refresh};
+}
+
+/* ---------- Sekmeler ve bilgi kartları ---------- */
+function show(id){$$('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));$$('.panel').forEach(p=>p.hidden=p.id!==id)}
+$$('.seg button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function bindInfo(chipsEl,box,items){
+  chipsEl.innerHTML=items.map((it,k)=>`<button class="chip" aria-pressed="false" data-k="${k}">${it.t}</button>`).join('');
+  $$('.chip',chipsEl).forEach(c=>c.onclick=()=>{const open=c.getAttribute('aria-pressed')==='true';
+    $$('.chip',chipsEl).forEach(x=>x.setAttribute('aria-pressed','false'));
+    if(open){box.hidden=true;return}
+    c.setAttribute('aria-pressed','true');box.innerHTML=items[+c.dataset.k].b;box.hidden=false});
+}
+function starsMarkup(n,w,h,seed,rmax){let s=seed,o='';const r=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=0;i<n;i++){o+=`<circle cx="${(r()*w).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(0.4+r()*rmax).toFixed(2)}" fill="#fff" opacity="${(0.3+r()*0.6).toFixed(2)}"/>`}return o}
+
+/* ---------- Veriler ve çizim yardımcıları ---------- */
+const OBJ={
+ elma:{n:'Elma',kg:.2},defter:{n:'Defter',kg:.3},kitap:{n:'Kitap',kg:.4},sise:{n:'Su şişesi',kg:.5},canta:{n:'Çanta',kg:3}
+};
+const IDS=Object.keys(OBJ);
+const wN=id=>Math.round(OBJ[id].kg*10*100)/100; // Dünya'da yaklaşık 10 N/kg
+const sumN=a=>Math.round(a.reduce((s,id)=>s+wN(id),0)*100)/100;
+const nTxt=n=>fmt(n)+' N';
+function icon(id,x,y,s){
+  const g={
+   elma:'<circle cx="18" cy="21" r="12" fill="#D64545"/><path d="M18 9 Q18 4 21 2" stroke="#6B4A2B" stroke-width="2" fill="none"/><ellipse cx="23" cy="7" rx="5" ry="2.5" fill="#1E9E5A" transform="rotate(-25 23 7)"/>',
+   defter:'<rect x="7" y="4" width="22" height="28" rx="3" fill="#2B55C9"/><rect x="11" y="9" width="14" height="3" rx="1.5" fill="#fff" opacity=".85"/><rect x="11" y="15" width="14" height="3" rx="1.5" fill="#fff" opacity=".6"/>',
+   kitap:'<rect x="4" y="7" width="28" height="23" rx="3" fill="#8A4B2B"/><rect x="7" y="10" width="22" height="17" rx="1.5" fill="#FFF3D6"/><rect x="4" y="7" width="5" height="23" rx="2" fill="#6B3519"/>',
+   sise:'<rect x="15" y="1" width="6" height="4" rx="1" fill="#2B55C9"/><rect x="15.5" y="5" width="5" height="6" fill="#BFE3F8"/><rect x="10" y="10" width="16" height="24" rx="5" fill="#8FCBF0" stroke="#2B7BB9" stroke-width="1.5"/><rect x="11.5" y="19" width="13" height="13" rx="4" fill="#4AA8E0" opacity=".7"/>',
+   canta:'<path d="M12 14 V9 a6 6 0 0 1 12 0 V14" stroke="#5E3A1D" stroke-width="2.4" fill="none"/><rect x="5" y="14" width="26" height="19" rx="5" fill="#B5733A"/><rect x="5" y="19" width="26" height="3" fill="#8A5524"/>'
+  }[id];
+  return `<g transform="translate(${x},${y}) scale(${s/36})">${g}</g>`;
+}
+const DYN=[
+ {name:'İnce yaylı',max:10,div:10,w:34,coil:5,sw:1.6,col:'#2B55C9',lab:2},
+ {name:'Kalın yaylı',max:50,div:10,w:46,coil:11,sw:3.6,col:'#1E7F55',lab:2}
+];
+const Y0=44,Y1=164;
+function dynMarkup(sp,cx,frac,items,sel,over){
+  const yP=Y0+frac*(Y1-Y0),yH=yP+150,x0=cx-sp.w/2;let o='';
+  o+=`<text x="${cx}" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="${sel?sp.col:'#5D6B85'}">${sp.name} · ${sp.max} N</text>`;
+  o+=`<rect x="${x0}" y="20" width="${sp.w}" height="160" rx="9" fill="#F1F4FA" stroke="${sel?sp.col:'#AAB5CC'}" stroke-width="${sel?2.4:1.5}"/>`;
+  o+=`<rect x="${cx-4}" y="12" width="8" height="10" fill="#AAB5CC"/>`;
+  for(let i=0;i<=sp.div;i++){const y=Y0+i/sp.div*(Y1-Y0),mj=i%sp.lab===0;
+    o+=`<line x1="${x0+sp.w}" y1="${y}" x2="${x0+sp.w+(mj?9:5)}" y2="${y}" stroke="#5D6B85" stroke-width="1.2"/>`;
+    if(mj)o+=`<text x="${x0+sp.w+12}" y="${y+3.5}" font-size="10" fill="#5D6B85">${i/sp.div*sp.max}</text>`}
+  o+=`<text x="${x0-4}" y="${Y0+4}" font-size="10" fill="#5D6B85" text-anchor="end">N</text>`;
+  let d=`M${cx},26`;const n=14,top=26,len=Math.max(4,yP-top);
+  for(let k=1;k<=n;k++){d+=` L${cx+(k%2?sp.coil:-sp.coil)},${(top+len*k/(n+1)).toFixed(1)}`}
+  d+=` L${cx},${yP.toFixed(1)}`;
+  o+=`<path d="${d}" fill="none" stroke="${sp.col}" stroke-width="${sp.sw}" stroke-linejoin="round"/>`;
+  o+=`<line x1="${cx}" y1="${yP.toFixed(1)}" x2="${cx}" y2="${yH.toFixed(1)}" stroke="#5D6B85" stroke-width="3"/>`;
+  o+=`<rect x="${x0+2}" y="${(yP-2).toFixed(1)}" width="${sp.w-4}" height="4" rx="2" fill="${over?'#D64545':'#F08A24'}"/>`;
+  o+=`<path d="M${cx-7},${yH.toFixed(1)} a7,7 0 1 0 14,0" fill="none" stroke="#5D6B85" stroke-width="3"/>`;
+  if(items.length){
+    const bw=Math.max(60,items.length*34+16),by=yH+17;
+    o+=`<line x1="${cx}" y1="${(yH+7).toFixed(1)}" x2="${cx}" y2="${by.toFixed(1)}" stroke="#8A7648" stroke-width="2"/>`;
+    o+=`<rect x="${cx-bw/2}" y="${by.toFixed(1)}" width="${bw}" height="44" rx="10" fill="#FBF6E9" stroke="#C9B98C" stroke-width="1.5"/>`;
+    items.forEach((id,k)=>{o+=icon(id,cx-items.length*17+k*34+1,by+7,30)});
+  }
+  return o;
+}
+function trayHTML(ids,cls){return ids.map(id=>`<button class="obj" data-o="${id}" aria-pressed="false"><svg viewBox="0 0 36 36">${icon(id,0,0,36)}</svg>${OBJ[id].n}</button>`).join('')}
+
+/* ================= 1. DİNAMOMETRE ================= */
+const hung=[[],[]];let dActive=0,showR=false,overEver=false;
+const cur=[0,0],tgt=[0,0];let raf1=null;
+const fracOf=k=>Math.min(1,sumN(hung[k])/DYN[k].max);
+const isOver=k=>sumN(hung[k])>DYN[k].max;
+function drawDyn(){
+  $('#dynSvg').innerHTML=[0,1].map(k=>dynMarkup(DYN[k],k?265:95,cur[k],hung[k],dActive===k,isOver(k)&&Math.abs(cur[k]-1)<.02)).join('');
+}
+function anim1(){
+  if(raf1)return;
+  const f=()=>{let go=false;for(let k=0;k<2;k++){const d=tgt[k]-cur[k];if(Math.abs(d)>.002){cur[k]+=d*.2;go=true}else cur[k]=tgt[k]}
+    drawDyn();raf1=go?requestAnimationFrame(f):null};raf1=requestAnimationFrame(f);
+}
+function upd1(){
+  for(let k=0;k<2;k++)tgt[k]=fracOf(k);
+  if(isOver(0)||isOver(1))overEver=true;
+  const w=$('#warn1'),k=dActive;
+  if(isOver(k)){w.hidden=false;w.innerHTML=`<b>Sınıra dayandı!</b> Asılan nesneler ${DYN[k].name.toLowerCase()} dinamometrenin ölçüm sınırını (${DYN[k].max} N) aşıyor. Ölçüm sınırı aşılırsa yayın esneklik özelliği bozulabilir. ${k===0?'Daha büyük kuvvetler için kalın yaylı dinamometreyi dene.':'Nesne sayısını azaltmayı dene.'}`}
+  else w.hidden=true;
+  const rt=$('#readTxt');
+  if(showR){const p=k=>isOver(k)?`ölçüm sınırı aşıldı`:nTxt(sumN(hung[k]));rt.textContent=`İnce yaylı: ${p(0)} · Kalın yaylı: ${p(1)}`}
+  else rt.textContent='Göstergeyi kendin oku. Bir bölme, yazan en büyük değerin bölme sayısına bölünmesiyle bulunur: ince yaylıda 1 N, kalın yaylıda 5 N.';
+  $('#showRead').textContent=showR?'Değeri gizle':'Değeri göster';
+  anim1();if(typeof runners!=='undefined'&&runners.s1)runners.s1.refresh();
+}
+$('#tray1').innerHTML=trayHTML(IDS);
+$$('#tray1 .obj').forEach(b=>b.onclick=()=>{
+  const a=hung[dActive];if(a.length>=3){$('#readTxt').textContent='Bir dinamometreye en çok 3 nesne asılır. Önce boşaltabilirsin.';return}
+  a.push(b.dataset.o);upd1();
+});
+$$('#dynPick .chip').forEach(c=>c.onclick=()=>setActive(+c.dataset.d));
+function setActive(k){dActive=k;$$('#dynPick .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.d===k));drawDyn();upd1()}
+$('#dynSvg').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();setActive((e.clientX-r.left)/r.width<.5?0:1)});
+$('#emptyDyn').onclick=()=>{hung[dActive].length=0;upd1()};
+$('#showRead').onclick=()=>{showR=!showR;upd1()};
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+const T1=()=>[
+ {type:'mc',q:`3 N'luk bir kuvveti <b>en hassas</b> hangi dinamometreyle ölçersin?`,opts:[`İnce yaylı dinamometre`,`Kalın yaylı dinamometre`,`İkisi de aynı hassasiyettedir`],exp:`İnce yaylı dinamometre daha hassas ölçüm yapar. 3 N, onun ölçüm sınırı olan 10 N'dan küçük olduğu için güvenle ölçülür.`},
+ {type:'mc',q:`İnce yaylı dinamometreye <b>bir su şişesi</b> as (başka nesne olmasın). Göstergeyi oku: Su şişesinin ağırlığı kaç N?`,gate:()=>same(hung[0],['sise']),gateHint:`Önce "İnce yaylı"yı seç, boşalt, sonra sadece bir su şişesi as.`,opts:[`5 N`,`0,5 N`,`50 N`,`10 N`],exp:`Gösterge 5 N'u gösterir. İnce yaylıda her bölme 1 N'dur ve yay 5 bölme uzar.`},
+ {type:'mc',q:`Çantayı iki dinamometreyi de deneyerek as. Çanta 30 N geliyor. Hangisiyle ölçebilirsin?`,gate:()=>hung.some(a=>a.includes('canta')),gateHint:`Önce çantayı dinamometrelerden birine as, sonra diğerine de dene.`,opts:[`Yalnızca kalın yaylı dinamometre`,`Yalnızca ince yaylı dinamometre`,`İkisi de ölçebilir`,`İkisi de ölçemez`],exp:`Çantanın ağırlığı 30 N'dur. Bu, ince yaylının sınırından (10 N) büyük, kalın yaylının sınırından (50 N) küçüktür. Kalın yay daha büyük kuvvetleri ölçer.`},
+ {type:'mc',q:`İnce yaylı dinamometrenin ölçüm sınırından daha ağır bir nesne asarsan ne olabilir?`,gate:()=>overEver,gateHint:`Önce ince yaylıya sınırından ağır bir şey as ve uyarıyı gör.`,opts:[`Yayın esneklik özelliği bozulabilir.`,`Yay daha hassas olur.`,`Gösterge hiçbir şey göstermez ama yay aynı kalır.`,`Nesne hafifler.`],exp:`Ölçüm sınırı aşılınca yay esnekliğini kaybedebilir. Bu yüzden ölçülecek kuvvete uygun dinamometre seçilir.`}
+];
+bindInfo($('#chips1'),$('#info1'),[
+ {t:'Dinamometre nedir?',b:`<b>Dinamometre</b>, kuvvetin büyüklüğünü ölçen alettir. İçinde esnek bir yay vardır. Kuvvet büyüdükçe yay daha çok uzar.`},
+ {t:'Newton (N)',b:`Kuvvetin birimi <b>Newton</b>'dır ve <b>N</b> harfiyle gösterilir. Bu ad, kuvvet konusunda önemli çalışmalar yapan <b>Isaac Newton</b>'dan gelir.`},
+ {t:'İnce mi, kalın mı?',b:`Yayın kalınlığı arttıkça dinamometre daha büyük kuvvetleri ölçer. Aynı maddeden yapılmış iki yayda <b>ince yay daha hassas</b> ölçüm yapar. Yayın yapıldığı madde de ölçüm aralığını ve hassasiyeti etkiler.`},
+ {t:'Bölme nasıl okunur?',b:`Dinamometrenin üzerinde yazan değer, bölme sayısına bölünür; bir bölmenin kuvvet değeri bulunur. Örnek: 50 N yazan, 5 bölmeli bir dinamometrede her bölme 10 N'dur. Uzama 2 bölmeyse ölçüm 20 N'dur.`},
+ {t:'El kantarı',b:`Pazar yerlerinde kullanılan <b>el kantarı</b> da bir çeşit dinamometredir.`}
+]);
+
+/* ================= 2. TERAZİ Mİ, DİNAMOMETRE Mİ? ================= */
+const ids2=['elma','defter','kitap','sise','canta'];
+let obj2=null,wts=[],weighed=false,ang=0,angT=0,raf2=null;
+const fg=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+const gOf=id=>Math.round(OBJ[id].kg*1000);
+const wsum=()=>wts.reduce((a,b)=>a+b,0);
+const balanced=()=>obj2!==null&&wsum()===gOf(obj2);
+function drawBal(){
+  const a=ang*Math.PI/180,L=120,px=180,py=70;
+  const rx=px+L*Math.cos(a),ry=py+L*Math.sin(a),lx=px-L*Math.cos(a),ly=py-L*Math.sin(a);
+  let o=`<rect x="120" y="228" width="120" height="10" rx="5" fill="#AAB5CC"/><rect x="174" y="70" width="12" height="160" rx="4" fill="#C7D0E2"/>`;
+  o+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#1B2A4A" stroke-width="6" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="9" fill="${balanced()?'#1E9E5A':'#1E7F55'}"/>`;
+  o+=`<path d="M${px-6},${py-8} L${px},${py-30} L${px+6},${py-8}Z" fill="${balanced()?'#1E9E5A':'#D64545'}"/>`;
+  for(const [x,y] of [[lx,ly],[rx,ry]]){
+    o+=`<line x1="${x}" y1="${y}" x2="${x-38}" y2="${y+78}" stroke="#8A94AA" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${x+38}" y2="${y+78}" stroke="#8A94AA" stroke-width="1.5"/><path d="M${x-46},${y+78} h92 a0,0 0 0 1 0,0 q-6,14 -46,14 q-40,0 -46,-14z" fill="#E3E8F2" stroke="#8A94AA" stroke-width="1.5"/>`;
+  }
+  if(obj2)o+=icon(obj2,lx-24,ly+78-50,48);
+  wts.forEach((g,k)=>{const col=k%3,row=Math.floor(k/3),w=g>=1000?30:26;
+    o+=`<rect x="${rx-40+col*28}" y="${ry+78-18-row*19}" width="${w}" height="17" rx="4" fill="#5D6B85"/><text x="${rx-40+col*28+w/2}" y="${ry+78-6-row*19}" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">${g}</text>`});
+  $('#balSvg').innerHTML=o;
+}
+function anim2(){if(raf2)return;const f=()=>{const d=angT-ang;let go=true;if(Math.abs(d)>.05)ang+=d*.18;else{ang=angT;go=false}drawBal();raf2=go?requestAnimationFrame(f):null};raf2=requestAnimationFrame(f)}
+function upd2(){
+  const m=$('#balMsg');
+  if(!obj2){angT=0;m.textContent='Önce sol kefeye koyacağın nesneyi seç.'}
+  else{
+    const d=wsum()-gOf(obj2);angT=Math.max(-1,Math.min(1,d/600))*12;
+    m.innerHTML=d===0?`<b style="color:var(--ok)">Terazi dengede!</b> Nesnenin kütlesi, sağ kefedeki ağırlıkların toplamına eşit: ${fg(gOf(obj2))} g.`:d>0?'Sağ kefe ağır geldi. Bir ağırlığı geri al ya da küçük bir ağırlıkla dene.':'Sol kefe ağır. Sağa gram ağırlıkları ekle.';
+  }
+  $('#weighBtn').disabled=!balanced();
+  $('#pcK').hidden=!balanced();$('#pcA').hidden=!(balanced()&&weighed);$('#miniWrap').hidden=!(balanced()&&weighed);
+  if(balanced()){$('#vK').textContent=fg(gOf(obj2))+' g';$('#vK2').textContent='= '+fmt(OBJ[obj2].kg)+' kg'}
+  anim2();if(typeof runners!=='undefined'&&runners.s2)runners.s2.refresh();
+}
+$('#tray2').innerHTML=trayHTML(ids2);
+$$('#tray2 .obj').forEach(b=>b.onclick=()=>{
+  obj2=b.dataset.o;wts=[];weighed=false;
+  $$('#tray2 .obj').forEach(x=>x.setAttribute('aria-pressed',x===b));upd2();
+});
+$('#wts').innerHTML=[1000,500,200,100].map(g=>`<button class="btn" data-g="${g}" style="padding:9px 11px">+${fg(g)} g</button>`).join('')+`<button class="btn" id="wUndo" style="padding:9px 11px">Geri al</button>`;
+$$('#wts [data-g]').forEach(b=>b.onclick=()=>{if(!obj2){$('#balMsg').textContent='Önce bir nesne seç.';return}if(wts.length>=9)return;wts.push(+b.dataset.g);weighed=false;upd2()});
+$('#wUndo').onclick=()=>{wts.pop();weighed=false;upd2()};
+let miniF=0,miniRaf=null;
+function drawMini(f,sp,load,id){$('#miniSvg').innerHTML=dynMarkup(sp,90,f,[id],true,false)}
+$('#weighBtn').onclick=()=>{
+  const N=wN(obj2),sp=N<=10?DYN[0]:DYN[1],tf=N/sp.max;
+  weighed=true;upd2();$('#vA').textContent=nTxt(N);
+  miniF=0;if(miniRaf)cancelAnimationFrame(miniRaf);
+  const f=()=>{miniF+=(tf-miniF)*.18;if(Math.abs(tf-miniF)<.003)miniF=tf;drawMini(miniF,sp,N,obj2);miniRaf=miniF<tf?requestAnimationFrame(f):null};f();
+  $('#vA').title=sp.name+' dinamometre';
+};
+const SEL=(id,opts)=>`<select class="sel" id="${id}" aria-label="seç"><option value="">Seç</option>${opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
+const T2=()=>[
+ {type:'action',q:`Elmanın <b>kütlesini</b> ölç: Elmayı sol kefeye koy ve teraziyi dengele.`,check:()=>obj2==='elma'&&balanced(),hint:`Elmayı seç, sonra sağ kefeye ağırlıklar ekle. Terazi yatay durunca dengededir.`,exp:`Terazi dengede olduğunda iki kefedeki kütle eşittir. Elmanın kütlesi ${fg(200)} g'dır.`},
+ {type:'action',q:`Su şişesinin önce <b>kütlesini</b> terazide bul, sonra <b>dinamometreyle tart</b>.`,check:()=>obj2==='sise'&&balanced()&&weighed,hint:`Su şişesini seç, teraziyi dengele, sonra "Aynı nesneyi dinamometreyle tart" düğmesine bas.`,exp:`Kütle 500 g (0,5 kg), ağırlık 5 N olarak ölçüldü. Kütleyi terazi, ağırlığı dinamometre ölçer.`},
+ {type:'mc',q:`Bir kitabın kütlesi 400 g (0,4 kg). Bu kitabın Dünya'daki ağırlığı yaklaşık kaç N'dur?`,opts:[`4 N`,`40 N`,`400 N`,`0,4 N`],exp:`Dünya, 1 kg kütleye yaklaşık 10 N'luk çekim kuvveti uygular. 0,4 kg için ağırlık yaklaşık 4 N'dur.`},
+ {type:'action',q:`<b>Kavram eşle:</b> Her kavram için ölçen aleti ve birimi seç.`,
+  html:`<div class="mrow"><b>Kütle</b>${SEL('m1',['Eşit kollu terazi','Dinamometre'])}${SEL('m2',['kg ve g','N'])}</div><div class="mrow"><b>Ağırlık</b>${SEL('a1',['Eşit kollu terazi','Dinamometre'])}${SEL('a2',['kg ve g','N'])}</div>`,
+  check:()=>$('#m1').value==='0'&&$('#m2').value==='0'&&$('#a1').value==='1'&&$('#a2').value==='1',hint:`Kütle, madde miktarıdır; eşit kollu terazi ile ölçülür. Ağırlık bir kuvvettir; dinamometre ile ölçülür ve birimi Newton'dır.`,exp:`Kütle: eşit kollu terazi ve kg ile g. Ağırlık: dinamometre ve N.`}
+];
+bindInfo($('#chips2'),$('#info2'),[
+ {t:'Kütle nedir?',b:`<b>Kütle</b>, madde miktarıdır. <b>Eşit kollu terazi</b> ile ölçülür; birimi gram (g) ve kilogramdır (kg).`},
+ {t:'Ağırlık nedir?',b:`Kütleye etki eden yer çekimi kuvvetine <b>ağırlık</b> denir. Ağırlık bir kuvvettir; <b>dinamometre</b> ile ölçülür ve birimi <b>Newton</b>'dır (N).`},
+ {t:'İki kilogram erik',b:`"İki kilogram erik aldım" cümlesinde <b>kütleden</b> söz edilir. Günlük hayatta kütleye "ağırlık" dendiği olur ama bilimde ikisi farklıdır.`},
+ {t:'Kütle arttıkça?',b:`Aynı yerde, kütlesi fazla olanın ağırlığı da fazladır. Kitap sayısını ikiye katlarsan hem kütle hem ağırlık iki katına çıkar.`}
+]);
+
+/* ================= 3. DÜNYA VE AY'DA TARTI ================= */
+const MASSES=[3,15,36,60,90];
+let world='e',mass60=60;
+const wtOn=(m,w)=>w==='e'?m*10:Math.round(m*10/6*10)/10;
+function drawWorld(){
+  const e=world==='e',m=mass60,W=wtOn(m,world),len=e?40:7;
+  let o='';
+  if(e)o+=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D6F5"/><stop offset="1" stop-color="#E4F3FC"/></linearGradient></defs><rect width="360" height="190" fill="url(#sk)"/><circle cx="310" cy="40" r="16" fill="#FFD84D"/><rect y="190" width="360" height="70" fill="#5DB36F"/><path d="M0 190 h360" stroke="#3E8F52" stroke-width="3"/>`;
+  else o+=`<rect width="360" height="190" fill="#0C1430"/>${starsMarkup(36,360,190,9,1.1)}<circle cx="300" cy="44" r="16" fill="#4F8FDA"/><path d="M290 40 q8-8 16 0 q-4 8 -12 8z" fill="#5DB36F"/><rect y="190" width="360" height="70" fill="#8F929C"/><path d="M0 190 h360" stroke="#6E717B" stroke-width="3"/><ellipse cx="70" cy="215" rx="26" ry="6" fill="#767985"/><ellipse cx="290" cy="228" rx="34" ry="7" fill="#767985"/>`;
+  o+=`<rect x="140" y="126" width="80" height="64" rx="8" fill="#F5B700" stroke="#B98A00" stroke-width="2"/><rect x="140" y="126" width="80" height="12" rx="6" fill="#E0A500"/><text x="180" y="170" text-anchor="middle" font-size="20" font-weight="800" fill="#1B2A4A">${m} kg</text>`;
+  o+=`<line x1="180" y1="194" x2="180" y2="${194+len}" stroke="#D64545" stroke-width="7" stroke-linecap="round"/><path d="M168 ${190+len} L180 ${206+len} L192 ${190+len}Z" fill="#D64545"/>`;
+  o+=`<text x="${e?200:204}" y="${e?228:210}" font-size="12.5" font-weight="700" fill="${e?'#1B2A4A':'#fff'}">${e?'yer çekimi kuvveti':'Ay\'ın çekim kuvveti'}</text>`;
+  if(e)o+=`<text x="200" y="244" font-size="11.5" fill="#1B2A4A">Dünya'nın merkezine doğru</text>`;
+  $('#worldSvg').innerHTML=o;
+  $('#wK').textContent=m+' kg';$('#wA').textContent=nTxt(W);
+  $('#wMsg').innerHTML=e?`Dünya'da 1 kg kütle yaklaşık 10 N ağırlığındadır. Kutu: ${m} kg için ${nTxt(W)}.`:`Ay'da <b>kütle aynı</b> kaldı. Ağırlık, Dünya'dakinin yaklaşık altıda biri oldu: ${nTxt(W)}.`;
+}
+$('#massPick').innerHTML=MASSES.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===60}">${m} kg</button>`).join('');
+$$('#massPick .chip').forEach(c=>c.onclick=()=>{mass60=+c.dataset.m;$$('#massPick .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawWorld()});
+$$('#worldPick .chip').forEach(c=>c.onclick=()=>{world=c.dataset.w;$$('#worldPick .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawWorld()});
+const LOC={
+ p:{me:['Kutup',92],ref:['Ekvator',68],t:`Kutuplarda ağırlık, Ekvator'dakine göre <b>daha fazladır</b>. Çünkü yer çekimi kuvveti kutuplarda daha fazladır. Kütle ise <b>değişmez</b>.`},
+ q:{me:['Ekvator',68],ref:['Kutup',92],t:`Ekvator'da ağırlık, kutuplardakine göre <b>daha azdır</b>. Ekvator, Dünya'nın merkezine kutuplardan daha uzaktır. Kütle <b>değişmez</b>.`},
+ d:{me:['Dağın tepesi',60],ref:['Deniz seviyesi',92],t:`Yüksek dağın tepesinde ağırlık, aynı yerin deniz seviyesindekine göre <b>daha azdır</b>. Yukarı çıkıldıkça yer çekimi kuvveti azalır. Kütle <b>değişmez</b>.`}
+};
+function drawLoc(k){
+  const L=LOC[k];
+  $('#cmp').innerHTML=`<div><i class="me" style="height:${L.me[1]}px"></i>${L.me[0]}</div><div><i style="height:${L.ref[1]}px"></i>${L.ref[0]}</div>`;
+  $('#locBox').innerHTML=L.t+`<br><small style="color:var(--ink2)">Çubuklar yalnızca "daha fazla / daha az" karşılaştırmasını gösterir; gerçek değerleri göstermez.</small>`;
+}
+$$('#locPick .chip').forEach(c=>c.onclick=()=>{$$('#locPick .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));drawLoc(c.dataset.l)});
+const CH=['Değişmez','Artar','Azalır'];
+const parseNum=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
+function tableTask(m){
+  const w=m*10,am=wtOn(m,'m');
+  return {type:'action',q:`Tabloyu doldur. Dünya'daki kütle <b>${m} kg</b> olan bir cisim için eksik yerleri yaz.`,
+   html:`<table class="tbl"><tr><th>Dünya'da kütle (kg)</th><th>Dünya'da ağırlık (N)</th><th>Ay'da kütle (kg)</th><th>Ay'da ağırlık (N)</th></tr><tr><td><b>${m}</b></td><td><input inputmode="decimal" id="tw1" aria-label="Dünya'daki ağırlık"></td><td><input inputmode="decimal" id="tw2" aria-label="Ay'daki kütle"></td><td><input inputmode="decimal" id="tw3" aria-label="Ay'daki ağırlık"></td></tr></table><p class="muted" style="margin-bottom:8px">Örnek satır: 3 kg → 30 N → 3 kg → 5 N</p>`,
+   check:()=>parseNum($('#tw1').value)===w&&parseNum($('#tw2').value)===m&&parseNum($('#tw3').value)===am,
+   hint:`Dünya'da her 1 kg için yaklaşık 10 N yaz. Ay'da kütle değişmez. Ay'daki ağırlık, Dünya'dakinin yaklaşık altıda biridir.`,
+   exp:`Dünya'da ağırlık ${m} × 10 = ${w} N. Ay'da kütle yine ${m} kg. Ay'da ağırlık ${w} ÷ 6 = ${fmt(am)} N.`};
+}
+function changeTask(q,km,ag,exp){
+  return {type:'action',q,html:`<div class="mrow"><b>Kütle</b><span></span>${SEL('c1',CH)}</div><div class="mrow"><b>Ağırlık</b><span></span>${SEL('c2',CH)}</div>`,
+   check:()=>$('#c1').value===String(km)&&$('#c2').value===String(ag),hint:`Kütle madde miktarıdır, konuma bağlı değildir. Ağırlık ise yer çekimi kuvvetine bağlıdır. Yer çekimi kuvvetinin nasıl değiştiğini düşün.`,exp};
+}
+const T3=()=>{
+  const ms=shuffle([15,36,60,90]);
+  const sc=shuffle([
+   [`Cismi deniz seviyesinde <b>Ekvator'dan Kutup'a</b> götürürsen kütle ve ağırlığı ne olur?`,0,1,`Kütle değişmez. Kutuplarda yer çekimi kuvveti Ekvator'dakinden fazla olduğu için ağırlık artar.`],
+   [`Cismi deniz seviyesinden <b>yüksek bir dağın tepesine</b> çıkarırsan kütle ve ağırlığı ne olur?`,0,2,`Kütle değişmez. Yukarı çıkıldıkça yer çekimi kuvveti azaldığı için ağırlık azalır.`],
+   [`Cismi deniz seviyesinde <b>Kutup'tan Ekvator'a</b> götürürsen kütle ve ağırlığı ne olur?`,0,2,`Kütle değişmez. Ekvator'da yer çekimi kuvveti daha az olduğu için ağırlık azalır.`]
+  ])[0];
+  return [tableTask(ms[0]),tableTask(ms[1]),
+   changeTask(`Bir kutuyu <b>Dünya'dan Ay'a</b> götürürsen kütlesi ve ağırlığı ne olur?`,0,2,`Kütle değişmez. Dünya, Ay'a göre cisimlere yaklaşık 6 kat daha fazla çekim kuvveti uyguladığı için kutunun ağırlığı Ay'da azalır.`),
+   changeTask(sc[0],sc[1],sc[2],sc[3])];
+};
+bindInfo($('#chips3'),$('#info3'),[
+ {t:'Yer çekimi kuvveti',b:`Dünya, üzerindeki cisimleri kendine doğru çeker; buna <b>yer çekimi kuvveti</b> denir. Yönü <b>Dünya'nın merkezine doğrudur</b>. Bu yüzden yukarı atılan cisim Dünya'nın neresinde olursa olsun yere düşer.`},
+ {t:'Ay\'da neden hafifiz?',b:`Ay, Dünya'dan daha küçük bir gök cismidir. Dünya, Ay'a göre cisimlere yaklaşık <b>6 kat</b> daha fazla çekim kuvveti uygular. Bu yüzden ağırlık Ay'da daha azdır; kütle ise aynı kalır.`},
+ {t:'Dünya\'nın şekli',b:`Dünya, Ekvator'dan şişkin, kutuplardan basıktır. Bu şekle <b>geoit</b> denir. Ekvator, Dünya'nın merkezine kutup noktalarından daha uzaktır; bu yüzden orada yer çekimi kuvveti daha azdır.`},
+ {t:'Kütle neden değişmez?',b:`Kütle, madde miktarıdır. Cismi nereye götürürsen götür madde miktarı aynı kalır. Eşit kollu terazi her yerde aynı kütleyi gösterir.`}
+]);
+
+/* ================= 4. KUVVET GÖREVİ ================= */
+const QUIZ=[
+ {q:`Kuvvetin birimi nedir?`,o:[`Newton (N)`,`Kilogram (kg)`,`Gram (g)`,`Metre (m)`],e:`Kuvvetin birimi Newton'dır ve N harfiyle gösterilir. Kilogram ve gram kütle birimleridir.`},
+ {q:`Ağırlığı ölçmek için hangi alet kullanılır?`,o:[`Dinamometre`,`Eşit kollu terazi`,`Cetvel`,`Termometre`],e:`Ağırlık bir kuvvettir ve dinamometre ile ölçülür.`},
+ {q:`Kütleyi ölçmek için hangi alet kullanılır?`,o:[`Eşit kollu terazi`,`Dinamometre`,`Ölçü kabı`,`Pusula`],e:`Kütle, eşit kollu terazi ile ölçülür. Birimi gram ve kilogramdır.`},
+ {q:`Aynı maddeden yapılmış bir ince, bir kalın yaylı dinamometre var. Hangisi daha hassas ölçüm yapar?`,o:[`İnce yaylı olan`,`Kalın yaylı olan`,`İkisi de aynı`,`Hiçbiri`],e:`İnce yaylı dinamometre daha hassastır. Kalın yaylı ise daha büyük kuvvetleri ölçer.`},
+ {q:`60 kg kütleli bir kutu Ay'a götürülürse kütlesi ne olur?`,o:[`Değişmez, 60 kg olur.`,`Yaklaşık 10 kg olur.`,`Yaklaşık 360 kg olur.`,`Sıfır olur.`],e:`Kütle her yerde aynıdır. Değişen, yer çekimi kuvveti yani ağırlıktır.`},
+ {q:`60 kg kütleli bir cismin Dünya'daki ağırlığı yaklaşık kaç N'dur?`,o:[`600 N`,`60 N`,`100 N`,`6 N`],e:`Dünya 1 kg kütleye yaklaşık 10 N uygular. 60 × 10 = 600 N. Ay'da ise bu cismin ağırlığı 100 N olur.`},
+ {q:`Bir cisim deniz seviyesinden yukarılara çıkarıldıkça ağırlığı nasıl değişir?`,o:[`Azalır.`,`Artar.`,`Değişmez.`,`Önce artar, sonra sıfır olur.`],e:`Yukarı çıkıldıkça yer çekimi kuvvetinin etkisi azalır, bu yüzden ağırlık da azalır.`},
+ {q:`Yer çekimi kuvvetinin yönü nasıldır?`,o:[`Dünya'nın merkezine doğrudur.`,`Her zaman yukarı doğrudur.`,`Dünya'nın dışına doğrudur.`,`Kuzeye doğrudur.`],e:`Yer çekimi kuvvetinin yönü Dünya'nın merkezine doğrudur.`}
+];
+const T4=()=>shuffle(QUIZ).map(x=>({type:'mc',q:x.q,opts:x.o,exp:x.e}));
+$$('[data-h]').forEach(b=>b.onclick=()=>{
+  const box=$('#huntBox');box.hidden=false;
+  box.innerHTML=(b.dataset.h==='y'?`<b>Yakaladın! Doğru cevap: Yanlış.</b> `:`<b>Bu bir yanılgı!</b> `)+`<br>• <b>Kütle</b> madde miktarıdır; eşit kollu terazi ile ölçülür, birimi kg ve g'dır. Her yerde aynıdır.<br>• <b>Ağırlık</b> yer çekimi kuvvetidir; dinamometre ile ölçülür, birimi N'dur. Konuma göre değişir.<br>Mesela 60 kg'lık kutunun kütlesi Ay'da da 60 kg'dır ama ağırlığı 600 N'dan 100 N'a düşer.`;
+});
+
+/* ---------- Başlat ---------- */
+const runners={};
+upd1();drawDyn();upd2();drawWorld();drawLoc('p');
+runners.s1=createRunner($('#task1'),T1);
+runners.s2=createRunner($('#task2'),T2);
+runners.s3=createRunner($('#task3'),T3);
+runners.s4=createRunner($('#task4'),T4,{stars:true,label:'Soru'});
+upd1();
+</script>
+</body>
+</html>
